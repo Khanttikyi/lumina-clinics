@@ -1,0 +1,475 @@
+
+<p-toast position="top-right"></p-toast>
+
+<div class="rooms-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">CLINIC MANAGEMENT</span>
+      <h1>Rooms</h1>
+      <p>Manage treatment rooms across all clinic branches.</p>
+    </div>
+
+    <button
+      pButton
+      type="button"
+      label="Add Room"
+      icon="pi pi-plus"
+      class="add-room-button"
+      (click)="openCreateDialog()">
+    </button>
+  </div>
+
+  <!-- STATISTICS -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon"><i class="pi pi-th-large"></i></div>
+      <div>
+        <span>Total Rooms</span>
+        <strong>{{ totalRooms }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon active-icon"><i class="pi pi-check-circle"></i></div>
+      <div>
+        <span>Active Rooms</span>
+        <strong>{{ activeRooms }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon inactive-icon"><i class="pi pi-pause-circle"></i></div>
+      <div>
+        <span>Inactive Rooms</span>
+        <strong>{{ inactiveRooms }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon branch-icon"><i class="pi pi-building"></i></div>
+      <div>
+        <span>Total Branches</span>
+        <strong>{{ totalBranches }}</strong>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="content-card">
+
+    <div class="content-toolbar">
+      <div>
+        <h2>Rooms by Branch</h2>
+        <p>Each branch displays its assigned treatment rooms.</p>
+      </div>
+
+      <div class="filters">
+
+        <span class="p-input-icon-left search-input">
+          <i class="pi pi-search"></i>
+          <input
+            pInputText
+            type="text"
+            placeholder="Search rooms..."
+            [(ngModel)]="searchTerm"
+            (input)="applyFilters()">
+        </span>
+
+        <p-dropdown
+          [options]="branchOptions"
+          [(ngModel)]="branchFilter"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="All Branches"
+          [showClear]="true"
+          (onChange)="applyFilters()">
+        </p-dropdown>
+
+        <p-dropdown
+          [options]="statusOptions"
+          [(ngModel)]="statusFilter"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="All Status"
+          (onChange)="applyFilters()">
+        </p-dropdown>
+
+      </div>
+    </div>
+
+    <!-- LOADING -->
+    <div *ngIf="loading" class="loading-state">
+      <i class="pi pi-spin pi-spinner"></i>
+      <span>Loading rooms...</span>
+    </div>
+
+    <!-- BRANCH GROUPS -->
+    <div *ngIf="!loading" class="branch-groups">
+
+      <div
+        class="branch-group"
+        *ngFor="let group of groupedRooms">
+
+        <div class="branch-header">
+
+          <div class="branch-info">
+            <div class="branch-icon">
+              <i class="pi pi-building"></i>
+            </div>
+
+            <div>
+              <h3>{{ group.branch.name }}</h3>
+              <span>
+                {{ group.rooms.length }}
+                {{ group.rooms.length === 1 ? 'Room' : 'Rooms' }}
+              </span>
+            </div>
+          </div>
+
+          <p-tag
+            [value]="group.branch.is_active ? 'Active Branch' : 'Inactive Branch'"
+            [severity]="group.branch.is_active ? 'success' : 'secondary'">
+          </p-tag>
+
+        </div>
+
+        <p-table
+          [value]="group.rooms"
+          dataKey="id"
+          responsiveLayout="scroll"
+          styleClass="p-datatable-sm rooms-table">
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th>ROOM</th>
+              <th>ROOM CODE</th>
+              <th>CLEANUP TIME</th>
+              <th>STATUS</th>
+              <th class="actions-column">ACTIONS</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-room>
+            <tr>
+
+              <td>
+                <div class="room-name">
+                  <div class="room-avatar">
+                    <i class="pi pi-home"></i>
+                  </div>
+
+                  <div>
+                    <strong>{{ room.room_name }}</strong>
+                    <span>{{ room.description || 'No description' }}</span>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <span class="room-code">
+                  {{ room.room_code || '—' }}
+                </span>
+              </td>
+
+              <td>
+                <span class="cleanup-time">
+                  <i class="pi pi-clock"></i>
+                  {{ room.cleanup_minutes }} min
+                </span>
+              </td>
+
+              <td>
+                <p-tag
+                  [value]="room.is_active ? 'Active' : 'Inactive'"
+                  [severity]="room.is_active ? 'success' : 'secondary'">
+                </p-tag>
+              </td>
+
+              <td>
+                <div class="table-actions">
+
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-pencil"
+                    class="p-button-rounded p-button-text p-button-secondary"
+                    pTooltip="Edit room"
+                    (click)="openEditDialog(room)">
+                  </button>
+
+                  <button
+                    pButton
+                    type="button"
+                    [icon]="room.is_active ? 'pi pi-pause' : 'pi pi-play'"
+                    class="p-button-rounded p-button-text p-button-warning"
+                    [pTooltip]="room.is_active ? 'Deactivate' : 'Activate'"
+                    (click)="toggleStatus(room)">
+                  </button>
+
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-trash"
+                    class="p-button-rounded p-button-text p-button-danger"
+                    pTooltip="Delete room"
+                    (click)="confirmDelete(room)">
+                  </button>
+
+                </div>
+              </td>
+
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5" class="empty-table">
+                No rooms in this branch.
+              </td>
+            </tr>
+          </ng-template>
+
+        </p-table>
+
+      </div>
+
+      <div
+        *ngIf="groupedRooms.length === 0"
+        class="empty-state">
+
+        <i class="pi pi-inbox"></i>
+        <h3>No rooms found</h3>
+        <p>Try changing your filters or create a new room.</p>
+
+      </div>
+
+    </div>
+
+    <div class="table-footer" *ngIf="!loading">
+      Showing {{ filteredRooms.length }} of {{ totalRooms }} rooms
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ADD / EDIT DIALOG -->
+<p-dialog
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '560px', maxWidth: '95vw' }"
+  [header]="editingRoom ? 'Edit Room' : 'Add New Room'"
+  styleClass="room-dialog"
+  (onHide)="closeRoomDialog()">
+
+  <form [formGroup]="roomForm" (ngSubmit)="saveRoom()">
+
+    <div class="dialog-description">
+      Configure the room details and assign it to a branch.
+    </div>
+
+    <div class="form-grid">
+
+      <div class="form-field full-width">
+        <label>Branch <span>*</span></label>
+
+        <p-dropdown
+          formControlName="branch_id"
+          [options]="branches"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Select a branch"
+          [filter]="true"
+          filterBy="name"
+          appendTo="body"
+          styleClass="w-full">
+
+          <ng-template pTemplate="item" let-branch>
+            <div class="branch-option">
+              <span>{{ branch.name }}</span>
+              <small *ngIf="!branch.is_active">Inactive</small>
+            </div>
+          </ng-template>
+
+        </p-dropdown>
+
+        <small
+          class="field-error"
+          *ngIf="branchControl?.touched && branchControl?.hasError('required')">
+          Please select a branch.
+        </small>
+      </div>
+
+      <div class="form-field full-width">
+        <label>Room Name <span>*</span></label>
+
+        <input
+          pInputText
+          type="text"
+          formControlName="room_name"
+          placeholder="e.g. Treatment Room 01"
+          class="w-full">
+
+        <small
+          class="field-error"
+          *ngIf="roomNameControl?.touched && roomNameControl?.hasError('required')">
+          Room name is required.
+        </small>
+      </div>
+
+      <div class="form-field full-width">
+        <label>Room Code</label>
+
+        <input
+          pInputText
+          type="text"
+          formControlName="room_code"
+          placeholder="e.g. YGN-R01"
+          class="w-full">
+
+        <small class="field-hint">
+          Optional room identification code.
+        </small>
+      </div>
+
+      <div class="form-field full-width">
+        <label>Description</label>
+
+        <textarea
+          pInputTextarea
+          formControlName="description"
+          rows="3"
+          placeholder="Describe this treatment room..."
+          class="w-full">
+        </textarea>
+      </div>
+
+      <div class="form-field full-width">
+        <label>Cleanup Time <span>*</span></label>
+
+        <!-- <p-inputNumber
+          formControlName="cleanup_minutes"
+          [min]="0"
+          [max]="1440"
+          [step]="5"
+          suffix=" min"
+          [showButtons]="false"
+          styleClass="w-full"
+          inputStyleClass="w-full">
+        </p-inputNumber> -->
+
+        <input
+          pInputText
+          type="text"
+          formControlName="cleanup_minutes"
+          placeholder="e.g. 30"
+          class="w-full">
+
+        <small class="field-hint">
+          Buffer time reserved after a booking for room cleaning.
+        </small>
+
+        <small
+          class="field-error"
+          *ngIf="cleanupControl?.touched && cleanupControl?.invalid">
+          Cleanup time must be between 0 and 1440 minutes.
+        </small>
+      </div>
+
+      <div class="status-field full-width">
+
+        <div>
+          <strong>Room Status</strong>
+          <p>Inactive rooms cannot be selected for new bookings.</p>
+        </div>
+
+        <p-inputSwitch formControlName="is_active"></p-inputSwitch>
+
+      </div>
+
+    </div>
+
+    <ng-template pTemplate="footer">
+
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="p-button-text p-button-secondary"
+        [disabled]="saving"
+        (click)="closeRoomDialog()">
+      </button>
+
+      <button
+        pButton
+        type="submit"
+        [label]="saving ? 'Saving...' : (editingRoom ? 'Save Changes' : 'Create Room')"
+        [icon]="saving ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+        [disabled]="saving">
+      </button>
+
+    </ng-template>
+
+  </form>
+
+</p-dialog>
+
+
+<!-- DELETE DIALOG -->
+<p-dialog
+  [(visible)]="deleteDialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!deleting"
+  [style]="{ width: '420px', maxWidth: '95vw' }"
+  header="Delete Room"
+  styleClass="delete-room-dialog">
+
+  <div class="delete-content">
+
+    <div class="delete-icon">
+      <i class="pi pi-exclamation-triangle"></i>
+    </div>
+
+    <p>
+      Are you sure you want to delete
+      <strong>{{ roomToDelete?.room_name }}</strong>?
+    </p>
+
+    <span>
+      This action may be blocked if the room is referenced by existing bookings.
+    </span>
+
+  </div>
+
+  <ng-template pTemplate="footer">
+
+    <button
+      pButton
+      type="button"
+      label="Cancel"
+      class="p-button-text p-button-secondary"
+      [disabled]="deleting"
+      (click)="closeDeleteDialog()">
+    </button>
+
+    <button
+      pButton
+      type="button"
+      label="Delete Room"
+      icon="pi pi-trash"
+      class="p-button-danger"
+      [loading]="deleting"
+      (click)="deleteRoom()">
+    </button>
+
+  </ng-template>
+
+</p-dialog>

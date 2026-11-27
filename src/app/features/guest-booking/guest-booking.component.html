@@ -1,0 +1,544 @@
+<main class="landing-page">
+    <div class="background-overlay"></div>
+
+    <!-- Landing header -->
+    <header class="header">
+        <a routerLink="/" class="brand">
+            <div class="brand-logo">L</div>
+            <div class="brand-name">
+                <span>LUMINA</span>
+                <span>CLINICS</span>
+            </div>
+        </a>
+
+        <a routerLink="/login" class="admin-button">
+            <i class="pi pi-lock"></i>
+            <span>Admin Sign In</span>
+            <i class="pi pi-arrow-right"></i>
+        </a>
+    </header>
+
+    <!-- Landing hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="hero-eyebrow">THE ART OF BEAUTIFUL SKIN</span>
+
+            <h1>Your Beauty.<br><em>Our Priority.</em></h1>
+
+            <p>
+                Experience premium skincare and personalized
+                treatments at Lumina Clinics.
+            </p>
+
+            <button type="button" class="booking-button" (click)="openBookingDialog()">
+                <span>Book an Appointment</span>
+                <i class="pi pi-arrow-right"></i>
+            </button>
+
+            <div class="benefits">
+                <div class="benefit">
+                    <i class="pi pi-sparkles"></i>
+                    <span>Expert Care</span>
+                </div>
+                <div class="benefit">
+                    <i class="pi pi-sun"></i>
+                    <span>Premium Treatments</span>
+                </div>
+                <div class="benefit">
+                    <i class="pi pi-heart"></i>
+                    <span>Radiant You</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="corner-decoration top-left"></div>
+    <div class="corner-decoration bottom-right"></div>
+</main>
+
+<!-- COMPLETE BOOKING DIALOG -->
+<p-dialog [(visible)]="bookingDialogVisible" [modal]="true" [draggable]="false" [resizable]="false" [closable]="true"
+    [dismissableMask]="false" styleClass="booking-dialog" [style]="{ width: '1030px', maxWidth: '106vw' }"
+    (onHide)="closeBookingDialog()">
+
+    <ng-template pTemplate="header">
+        <div class="booking-header">
+            <div class="booking-brand">
+                <div class="brand-icon"><i class="pi pi-sparkles"></i></div>
+                <div>
+                    <strong>LUMINA CLINICS</strong>
+                    <small>Appointment booking</small>
+                </div>
+            </div>
+            <span class="secure-label">
+                <i class="pi pi-lock"></i> Secure booking
+            </span>
+        </div>
+    </ng-template>
+
+    <div class="booking-wizard">
+
+        <!-- Progress -->
+        <div class="wizard-progress">
+            <div *ngFor="let step of [
+                  {number: 1, label: 'Clinic', icon: 'pi-map-marker'},
+                  {number: 2, label: 'Treatment', icon: 'pi-sparkles'},
+                  {number: 3, label: 'Schedule', icon: 'pi-calendar'},
+                  {number: 4, label: 'Details', icon: 'pi-user'},
+                  {number: 5, label: 'Review', icon: 'pi-file-edit'},
+                  {number: 6, label: 'Payment', icon: 'pi-credit-card'}
+              ]" class="progress-step" [class.active]="currentStep === step.number"
+                [class.completed]="currentStep > step.number">
+
+                <div class="progress-icon">
+                    <i class="pi" [ngClass]="currentStep > step.number ? 'pi-check' : step.icon">
+                    </i>
+                </div>
+                <span>{{ step.label }}</span>
+            </div>
+        </div>
+
+        <div class="wizard-content">
+
+            <!-- STEP 1: CLINIC -->
+            <section *ngIf="currentStep === 1" class="wizard-step">
+                <div class="step-heading">
+                    <span class="step-eyebrow">STEP 01</span>
+                    <h2>Choose your clinic</h2>
+                    <p>Select the Lumina Clinics branch most convenient for you.</p>
+                </div>
+
+                <div *ngIf="loadingBranches" class="loading-state">
+                    <i class="pi pi-spin pi-spinner"></i>
+                    Loading clinics...
+                </div>
+
+                <div *ngIf="branchError" class="error-state">
+                    <i class="pi pi-exclamation-circle"></i>
+                    {{ branchError }}
+                    <button type="button" (click)="retryBranches()">Try again</button>
+                </div>
+
+                <div class="selection-grid" *ngIf="!loadingBranches">
+                    <button type="button" *ngFor="let branch of branches" class="selection-card"
+                        [class.selected]="selectedBranchId === branch.id" (click)="selectBranch(branch)">
+
+                        <div class="card-icon">
+                            <i class="pi pi-map-marker"></i>
+                        </div>
+
+                        <div class="card-info">
+                            <strong>{{ branch.name }}</strong>
+                            <span>{{ branch.address || 'Lumina Clinics' }}</span>
+                            <small *ngIf="branch.phone">{{ branch.phone }}</small>
+                        </div>
+
+                        <i class="pi selection-check" [ngClass]="selectedBranchId === branch.id
+                         ? 'pi-check-circle'
+                         : 'pi-circle'">
+                        </i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- STEP 2: TREATMENT -->
+            <section *ngIf="currentStep === 2" class="wizard-step">
+                <div class="step-heading">
+                    <span class="step-eyebrow">STEP 02</span>
+                    <h2>Choose your treatment</h2>
+                    <p>Select the treatment you would like to experience.</p>
+                </div>
+
+                <div class="selected-clinic">
+                    <i class="pi pi-map-marker"></i>
+                    <span>{{ selectedBranch?.name }}</span>
+                </div>
+
+                <div *ngIf="loadingTreatments" class="loading-state">
+                    <i class="pi pi-spin pi-spinner"></i>
+                    Loading treatments...
+                </div>
+
+                <div *ngIf="treatmentError" class="error-state">
+                    <i class="pi pi-exclamation-circle"></i>
+                    {{ treatmentError }}
+                    <button type="button" (click)="retryTreatments()">Try again</button>
+                </div>
+
+                <div class="selection-grid" *ngIf="!loadingTreatments">
+                    <button type="button" *ngFor="let treatment of treatments" class="selection-card treatment-card"
+                        [class.selected]="selectedTreatmentId === treatment.id" (click)="selectTreatment(treatment)">
+
+                        <div class="card-icon treatment-icon">
+                            <i class="pi pi-sparkles"></i>
+                        </div>
+
+                        <div class="card-info">
+                            <strong>{{ treatment.name }}</strong>
+                            <span>{{ treatment.description || 'Personalized beauty treatment' }}</span>
+                            <small>
+                                <i class="pi pi-clock"></i>
+                                {{ treatment.duration_minutes }} minutes
+                            </small>
+                            <b>{{ formatPrice(treatment.price) }} MMK</b>
+                        </div>
+
+                        <i class="pi selection-check" [ngClass]="selectedTreatmentId === treatment.id
+                         ? 'pi-check-circle'
+                         : 'pi-circle'">
+                        </i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- STEP 3: SCHEDULE -->
+            <section *ngIf="currentStep === 3" class="wizard-step">
+
+                <div class="step-heading">
+                    <span class="step-eyebrow">STEP 03</span>
+                    <h2>Choose your schedule</h2>
+                    <p>Select your appointment date, room and available time.</p>
+                </div>
+
+                <div class="schedule-form">
+
+                    <!-- DATE -->
+                    <div class="schedule-field">
+                        <label>
+                            <i class="pi pi-calendar"></i>
+                            Appointment date
+                        </label>
+
+                        <p-calendar [(ngModel)]="selectedDate" [minDate]="minimumDate" dateFormat="dd/mm/yy"
+                            [showIcon]="true" [appendTo]="'body'" [readonlyInput]="true" [baseZIndex]="20000"
+                            [showButtonBar]="true" placeholder="Choose appointment date" styleClass="booking-calendar"
+                            (onSelect)="onScheduleDateChange()"></p-calendar>
+                    </div>
+
+                    <!-- ROOM -->
+                    <div class="schedule-field">
+                        <label>
+                            <i class="pi pi-building"></i>
+                            Available room
+                        </label>
+
+                        <p-dropdown [options]="roomOptions" [(ngModel)]="selectedRoomId" [appendTo]="'body'"
+                            [baseZIndex]="20000" optionLabel="label" optionValue="value" placeholder="Select a room"
+                            [showClear]="true" [disabled]="loadingSlots || availableSlots.length === 0"
+                            styleClass="booking-dropdown" (onChange)="onRoomChange()"></p-dropdown>
+                    </div>
+
+                    <!-- TIME -->
+                    <div class="schedule-field">
+                        <label>
+                            <i class="pi pi-clock"></i>
+                            Available time
+                        </label>
+
+                        <p-dropdown [options]="timeOptions" [(ngModel)]="selectedTimeStart" optionLabel="label"
+                            optionValue="value" placeholder="Select appointment time" [showClear]="true"
+                            [disabled]="!selectedRoomId || loadingSlots" styleClass="booking-dropdown"
+                            (onChange)="onTimeChange()"></p-dropdown>
+                    </div>
+                    <!-- THERAPIST -->
+
+                    <div class="schedule-field">
+                        <label>
+                            <i class="pi pi-user"></i>
+                            Available therapist
+                        </label>
+
+                        <p-dropdown [options]="therapistOptions" [(ngModel)]="selectedTherapistId" optionLabel="label"
+                            optionValue="value" placeholder="Select a therapist" appendTo="body" [baseZIndex]="20000"
+                            [disabled]="!selectedSlot || therapistOptions.length === 0"
+                            styleClass="booking-dropdown"></p-dropdown>
+
+                        <small *ngIf="selectedSlot && therapistOptions.length === 1" class="therapist-hint">
+                            Only one therapist is available for this appointment.
+                        </small>
+                    </div>
+
+                    <!-- LOADING -->
+                    <div *ngIf="loadingSlots" class="schedule-message">
+                        <i class="pi pi-spin pi-spinner"></i>
+                        Checking available appointments...
+                    </div>
+
+                    <!-- ERROR -->
+                    <div *ngIf="scheduleError && !loadingSlots" class="schedule-error">
+                        <i class="pi pi-info-circle"></i>
+                        {{ scheduleError }}
+                    </div>
+
+                    <!-- SELECTED APPOINTMENT -->
+                    <div *ngIf="selectedSlot" class="selected-appointment">
+                        <div class="selected-appointment-icon">
+                            <i class="pi pi-check"></i>
+                        </div>
+
+                        <div>
+                            <strong>Appointment selected</strong>
+                            <p>{{ selectedSlot.room_name }}</p>
+                            <small>
+                                {{ formatSlotTime(selectedSlot.slot_start) }}
+                                · {{ selectedTreatment?.duration_minutes }} minutes
+                            </small>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- STEP 4: CUSTOMER DETAILS -->
+            <section *ngIf="currentStep === 4" class="wizard-step">
+                <div class="step-heading">
+                    <span class="step-eyebrow">ALMOST THERE</span>
+                    <h2>Your details</h2>
+                    <p>Enter your contact information to complete your booking.</p>
+                </div>
+
+                <div class="customer-form">
+                    <div class="form-field">
+                        <label>Full name *</label>
+                        <input type="text" [(ngModel)]="customerName" name="customerName"
+                            placeholder="Enter your full name" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Phone number *</label>
+                        <input type="tel" [(ngModel)]="customerPhone" name="customerPhone"
+                            placeholder="Enter your phone number" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Email address</label>
+                        <input type="email" [(ngModel)]="customerEmail" name="customerEmail"
+                            placeholder="Enter your email address" />
+                    </div>
+
+                    <div class="form-field">
+                        <label>Additional notes</label>
+                        <textarea [(ngModel)]="bookingNotes" name="bookingNotes" rows="3"
+                            placeholder="Any special requests? (Optional)"></textarea>
+                    </div>
+
+                    <p class="form-hint">
+                        <i class="pi pi-lock"></i>
+                        Your information is kept private and secure.
+                    </p>
+                </div>
+            </section>
+
+            <!-- STEP 5: REVIEW -->
+            <section *ngIf="currentStep === 5" class="wizard-step">
+                <div class="step-heading">
+                    <span class="step-eyebrow">REVIEW YOUR BOOKING</span>
+                    <h2>Everything look good?</h2>
+                    <p>Please check your appointment details before proceeding.</p>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-section">
+                        <h3><i class="pi pi-map-marker"></i> Clinic</h3>
+                        <p>{{ selectedBranch?.name }}</p>
+                        <small>{{ selectedBranch?.address }}</small>
+                    </div>
+
+                    <div class="review-divider"></div>
+
+                    <div class="review-section">
+                        <h3><i class="pi pi-sparkles"></i> Treatment</h3>
+                        <p>{{ selectedTreatment?.name }}</p>
+                        <small>{{ selectedTreatment?.duration_minutes }} minutes</small>
+                    </div>
+
+                    <div class="review-divider"></div>
+
+                    <div class="review-section">
+                        <h3><i class="pi pi-calendar"></i> Appointment</h3>
+                        <p>{{ selectedDate | date:'EEEE, dd MMMM yyyy' }}</p>
+                        <small>{{ selectedSlot ? formatSlotTime(selectedSlot.slot_start) : '' }}</small>
+                    </div>
+
+                    <div class="review-divider"></div>
+
+                    <div class="review-section">
+                        <h3><i class="pi pi-user"></i> Customer</h3>
+                        <p>{{ customerName }}</p>
+                        <small>{{ customerPhone }}</small>
+                        <small *ngIf="customerEmail">{{ customerEmail }}</small>
+                    </div>
+
+                    <div class="review-divider"></div>
+
+                    <div class="review-price">
+                        <span>Treatment price</span>
+                        <strong>{{ formatPrice(selectedTreatment?.price ?? 0) }} MMK</strong>
+                    </div>
+                </div>
+                <div *ngIf="bookingError" class="schedule-error">
+                    <i class="pi pi-exclamation-circle"></i>
+                    {{ bookingError }}
+                </div>
+                <p class="review-note">
+                    <i class="pi pi-info-circle"></i>
+                    Your deposit amount will be calculated according to your membership status.
+                </p>
+            </section>
+
+            <!-- STEP 6: PAYMENT -->
+
+            <section *ngIf="currentStep === 6" class="wizard-step payment-step">
+
+                <!-- Payment successful -->
+                <div *ngIf="paymentResult?.payment_status === 'succeeded'" class="payment-success">
+
+                    <div class="success-icon">
+                        <i class="pi pi-check"></i>
+                    </div>
+
+                    <span class="step-eyebrow">PAYMENT COMPLETE</span>
+                    <h2>Your booking is confirmed!</h2>
+                    <p>Your appointment has been successfully reserved.</p>
+
+                    <div class="booking-reference">
+                        <span>BOOKING NUMBER</span>
+                        <strong>{{ paymentResult?.booking_number }}</strong>
+                    </div>
+
+                    <div class="payment-summary">
+                        <div>
+                            <span>Payment status</span>
+                            <strong class="success-text">Paid</strong>
+                        </div>
+                        <div>
+                            <span>Amount paid</span>
+                            <strong>{{ formatPrice(paymentResult!.amount) }}</strong>
+                        </div>
+                        <div>
+                            <span>Payment reference</span>
+                            <strong>{{ paymentResult?.payment_reference }}</strong>
+                        </div>
+                    </div>
+
+                    <p class="demo-notice">
+                        <i class="pi pi-info-circle"></i>
+                        This was a demo payment. No real money was transferred.
+                    </p>
+                    <div class="payment-actions">
+                        <button
+                          type="button"
+                          class="demo-pay-button"
+                          (click)="finishBooking()">
+                          Done
+                          <i class="pi pi-check"></i>
+                        </button>
+                      </div>
+                </div>
+
+                <!-- Payment pending -->
+                <div *ngIf="!paymentResult || paymentResult.payment_status !== 'succeeded'">
+
+                    <span class="step-eyebrow">FINAL STEP</span>
+                    <h2>Complete your payment</h2>
+                    <p>Your appointment is temporarily reserved for 10 minutes.</p>
+
+                    <div class="booking-reference">
+                        <span>BOOKING NUMBER</span>
+                        <strong>{{ checkout?.booking_number }}</strong>
+                    </div>
+
+                    <div class="payment-summary">
+                        <div>
+                            <span>Clinic</span>
+                            <strong>{{ selectedBranch?.name }}</strong>
+                        </div>
+                        <div>
+                            <span>Treatment</span>
+                            <strong>{{ selectedTreatment?.name }}</strong>
+                        </div>
+                        <div>
+                            <span>Appointment</span>
+                            <strong>
+                                {{ selectedDate | date:'mediumDate' }}
+                            </strong>
+                        </div>
+                        <div>
+                            <span>Deposit required</span>
+                            <strong class="deposit-amount">
+                                {{ formatPrice(checkout?.deposit_amount ?? 0) }}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="demo-notice">
+                        <i class="pi pi-info-circle"></i>
+                        Demo payment mode is enabled. Choose an outcome to simulate payment.
+                    </div>
+
+                    <div *ngIf="paymentError" class="schedule-error">
+                        <i class="pi pi-exclamation-circle"></i>
+                        {{ paymentError }}
+                    </div>
+
+                    <div class="payment-actions">
+                        <button type="button" class="demo-pay-button" [disabled]="processingPayment"
+                            (click)="processDemoPayment('succeeded')">
+                            <i class="pi pi-check-circle"></i>
+                            {{ processingPayment ? 'Processing...' : 'Simulate Successful Payment' }}
+                        </button>
+
+                        <button type="button" class="demo-fail-button" [disabled]="processingPayment"
+                            (click)="processDemoPayment('failed')">
+                            Simulate Failed Payment
+                        </button>
+
+                        <button type="button" class="demo-cancel-button" [disabled]="processingPayment"
+                            (click)="processDemoPayment('cancelled')">
+                            Cancel Payment
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <ng-template pTemplate="footer">
+        <div class="wizard-footer">
+            <button type="button" class="back-button" *ngIf="currentStep > 1" (click)="previousStep()">
+                <i class="pi pi-arrow-left"></i>
+                Back
+            </button>
+
+            <span class="footer-note">
+                <i class="pi pi-lock"></i>
+                Lumina Clinics
+            </span>
+
+
+
+            <button *ngIf="currentStep !== 5 && currentStep !== 6" type="button" class="continue-button" [disabled]="
+              (currentStep === 1 && !selectedBranchId) ||
+              (currentStep === 2 && !selectedTreatmentId) ||
+              (currentStep === 3 && !canContinueSchedule) ||
+              (currentStep === 4 && !canContinueDetails)
+            " (click)="nextStep()">
+                Continue
+                <i class="pi pi-arrow-right"></i>
+            </button>
+
+            <button *ngIf="currentStep === 5" type="button" class="continue-button" [disabled]="creatingBooking"
+                (click)="createBooking()">
+                <i *ngIf="creatingBooking" class="pi pi-spin pi-spinner"></i>
+                {{ creatingBooking ? 'Creating booking...' : 'Create booking' }}
+                <i *ngIf="!creatingBooking" class="pi pi-arrow-right"></i>
+            </button>
+
+        </div>
+    </ng-template>
+
+</p-dialog>

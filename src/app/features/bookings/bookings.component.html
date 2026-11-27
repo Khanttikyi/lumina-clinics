@@ -1,0 +1,817 @@
+
+<div class="bookings-page">
+
+    <!-- PAGE HEADER -->
+    <header class="page-heading">
+      <div>
+        <span class="eyebrow">APPOINTMENT MANAGEMENT</span>
+        <h1>Bookings</h1>
+        <p>Manage and monitor all clinic appointments.</p>
+      </div>
+  
+      <button
+        class="refresh-button"
+        type="button"
+        [disabled]="loading"
+        (click)="loadBookings()">
+        <i class="pi pi-refresh" [class.pi-spin]="loading"></i>
+        Refresh
+      </button>
+    </header>
+  
+  
+    <!-- SUMMARY -->
+    @if (!loading && !errorMessage) {
+      <section class="summary-grid">
+  
+        <article class="summary-card">
+          <div class="summary-icon total">
+            <i class="pi pi-calendar"></i>
+          </div>
+          <div>
+            <span>Total Loaded</span>
+            <strong>{{ totalBookings }}</strong>
+          </div>
+        </article>
+  
+        <article class="summary-card">
+          <div class="summary-icon pending">
+            <i class="pi pi-clock"></i>
+          </div>
+          <div>
+            <span>Pending Payment</span>
+            <strong>{{ pendingBookings }}</strong>
+          </div>
+        </article>
+  
+        <article class="summary-card">
+          <div class="summary-icon confirmed">
+            <i class="pi pi-check-circle"></i>
+          </div>
+          <div>
+            <span>Confirmed</span>
+            <strong>{{ confirmedBookings }}</strong>
+          </div>
+        </article>
+  
+        <article class="summary-card">
+          <div class="summary-icon completed">
+            <i class="pi pi-verified"></i>
+          </div>
+          <div>
+            <span>Completed</span>
+            <strong>{{ completedBookings }}</strong>
+          </div>
+        </article>
+  
+      </section>
+    }
+  
+  
+    <!-- FILTERS -->
+    <section class="filter-panel">
+  
+      <div class="search-field">
+        <i class="pi pi-search"></i>
+        <input
+          type="text"
+          placeholder="Search booking, client, phone, branch..."
+          [(ngModel)]="searchTerm"
+          (input)="applyFilters()">
+      </div>
+  
+      <select
+        class="filter-select"
+        [(ngModel)]="selectedStatus"
+        (change)="applyFilters()">
+        <option value="">All statuses</option>
+  
+        @for (status of statusOptions; track status) {
+          <option [value]="status">
+            {{ getStatusLabel(status) }}
+          </option>
+        }
+      </select>
+  
+      <input
+        class="filter-date"
+        type="date"
+        aria-label="Filter by appointment date"
+        [(ngModel)]="selectedDate"
+        (change)="applyFilters()">
+  
+      <button
+        class="clear-button"
+        type="button"
+        (click)="clearFilters()">
+        <i class="pi pi-filter-slash"></i>
+        Clear
+      </button>
+  
+    </section>
+  
+  
+    <!-- LOADING -->
+    @if (loading) {
+      <div class="loading-state">
+        <p-progressSpinner
+          strokeWidth="4"
+          animationDuration=".8s">
+        </p-progressSpinner>
+        <span>Loading bookings...</span>
+      </div>
+    }
+  
+  
+    <!-- ERROR -->
+    @if (!loading && errorMessage) {
+      <div class="error-state">
+        <i class="pi pi-exclamation-circle"></i>
+  
+        <div>
+          <strong>Unable to load bookings</strong>
+          <p>{{ errorMessage }}</p>
+        </div>
+  
+        <button type="button" (click)="loadBookings()">
+          Try again
+        </button>
+      </div>
+    }
+  
+  
+    <!-- BOOKINGS TABLE -->
+    @if (!loading && !errorMessage) {
+      <section class="bookings-panel">
+  
+        <div class="table-heading">
+          <div>
+            <h2>All Bookings</h2>
+            <p>
+              Showing {{ filteredBookings.length }} of
+              {{ totalBookings }} loaded bookings
+            </p>
+          </div>
+  
+          <span class="record-count">
+            {{ filteredBookings.length }} records
+          </span>
+        </div>
+  
+        @if (filteredBookings.length > 0) {
+  
+          <div class="table-container">
+            <table class="bookings-table">
+  
+              <thead>
+                <tr>
+                  <th>BOOKING</th>
+                  <th>CLIENT</th>
+                  <th>TREATMENT</th>
+                  <th>BRANCH</th>
+                  <th>APPOINTMENT</th>
+                  <th>AMOUNT</th>
+                  <th>STATUS</th>
+                  <th></th>
+                </tr>
+              </thead>
+  
+              <tbody>
+                @for (booking of filteredBookings; track booking.id) {
+                  <tr>
+  
+                    <td>
+                      <strong class="booking-number">
+                        {{ booking.booking_number }}
+                      </strong>
+                      <span class="booking-source">
+                        {{ booking.booking_source }}
+                      </span>
+                    </td>
+  
+                    <td>
+                      <strong class="client-name">
+                        {{ booking.client_name }}
+                      </strong>
+                      <span class="secondary-text">
+                        {{ booking.client_phone }}
+                      </span>
+                    </td>
+  
+                    <td>
+                      <strong class="treatment-name">
+                        {{ booking.treatment_name }}
+                      </strong>
+                      <span class="secondary-text">
+                        {{ booking.duration_minutes }} minutes
+                      </span>
+                    </td>
+  
+                    <td>
+                      <span class="branch-name">
+                        {{ booking.branch_name }}
+                      </span>
+                    </td>
+  
+                    <td>
+                      <strong class="appointment-date">
+                        {{ booking.start_at | date:'dd MMM yyyy' }}
+                      </strong>
+                      <span class="secondary-text">
+                        {{ booking.start_at | date:'hh:mm a' }}
+                      </span>
+                    </td>
+  
+                    <td>
+                      <strong class="amount">
+                        {{ booking.treatment_price | number:'1.0-2' }}
+                      </strong>
+                      <span class="secondary-text">
+                        Deposit:
+                        {{ booking.deposit_amount | number:'1.0-2' }}
+                      </span>
+                    </td>
+  
+                    <td>
+                      <p-tag
+                        [value]="getStatusLabel(booking.status)"
+                        [severity]="getStatusSeverity(booking.status)">
+                      </p-tag>
+                    </td>
+  
+                    <td>
+                      <button
+                        class="details-button"
+                        type="button"
+                        title="View booking details"
+                        (click)="openDetails(booking)">
+                        <i class="pi pi-eye"></i>
+                      </button>
+                    </td>
+  
+                  </tr>
+                }
+              </tbody>
+  
+            </table>
+          </div>
+  
+        } @else {
+  
+          <div class="empty-state">
+            <i class="pi pi-calendar-times"></i>
+            <strong>No bookings found</strong>
+            <span>Try changing your search or filters.</span>
+  
+            <button type="button" (click)="clearFilters()">
+              Clear filters
+            </button>
+          </div>
+  
+        }
+  
+      </section>
+    }
+  
+  </div>
+  
+  
+  <!-- ================================================= -->
+  <!-- BOOKING DETAILS DIALOG -->
+  <!-- ================================================= -->
+  
+  <p-dialog
+    [(visible)]="detailsVisible"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [dismissableMask]="true"
+    [style]="{ width: '620px', maxWidth: '95vw' }"
+    styleClass="lumina-dialog booking-dialog"
+    header="Booking Details"
+    (onHide)="onDetailsHide()">
+  
+    @if (selectedBooking; as booking) {
+  
+      <div class="booking-details">
+  
+        <div class="details-reference">
+          <div>
+            <span>BOOKING REFERENCE</span>
+            <strong>{{ booking.booking_number }}</strong>
+          </div>
+  
+          <p-tag
+            [value]="getStatusLabel(booking.status)"
+            [severity]="getStatusSeverity(booking.status)">
+          </p-tag>
+        </div>
+  
+  
+        <!-- CLIENT -->
+        <section class="details-section">
+          <h3>
+            <i class="pi pi-user"></i>
+            Client Information
+          </h3>
+  
+          <div class="detail-row">
+            <span>Client</span>
+            <strong>{{ booking.client_name }}</strong>
+          </div>
+  
+          <div class="detail-row">
+            <span>Phone</span>
+            <strong>{{ booking.client_phone }}</strong>
+          </div>
+        </section>
+  
+  
+        <!-- APPOINTMENT -->
+        <section class="details-section">
+          <h3>
+            <i class="pi pi-calendar"></i>
+            Appointment Information
+          </h3>
+  
+          <div class="detail-row">
+            <span>Treatment</span>
+            <strong>{{ booking.treatment_name }}</strong>
+          </div>
+  
+          <div class="detail-row">
+            <span>Branch</span>
+            <strong>{{ booking.branch_name }}</strong>
+          </div>
+  
+          <div class="detail-row">
+            <span>Room</span>
+            <strong>{{ booking.room_name }}</strong>
+          </div>
+  
+          <div class="detail-row">
+            <span>Therapist</span>
+            <strong>{{ booking.therapist_name }}</strong>
+          </div>
+  
+          <div class="detail-row">
+            <span>Start</span>
+            <strong>
+              {{ booking.start_at | date:'dd MMM yyyy, hh:mm a' }}
+            </strong>
+          </div>
+  
+          <div class="detail-row">
+            <span>End</span>
+            <strong>
+              {{ booking.end_at | date:'dd MMM yyyy, hh:mm a' }}
+            </strong>
+          </div>
+  
+          <div class="detail-row">
+            <span>Duration</span>
+            <strong>{{ booking.duration_minutes }} minutes</strong>
+          </div>
+        </section>
+  
+  
+        <!-- BOOKING PAYMENT SUMMARY -->
+        <section class="details-section">
+          <h3>
+            <i class="pi pi-wallet"></i>
+            Payment Summary
+          </h3>
+  
+          <div class="detail-row">
+            <span>Treatment Price</span>
+            <strong>
+              {{ booking.treatment_price | number:'1.0-2' }} MMK
+            </strong>
+          </div>
+  
+          <div class="detail-row deposit-row">
+            <span>Required Deposit</span>
+            <strong>
+              {{ booking.deposit_amount | number:'1.0-2' }} MMK
+            </strong>
+          </div>
+  
+          <div class="detail-row">
+            <span>Booking Source</span>
+            <strong>{{ booking.booking_source }}</strong>
+          </div>
+  
+          <button
+            type="button"
+            class="manage-payment-button"
+            (click)="openPaymentDialog()">
+            <i class="pi pi-credit-card"></i>
+            Manage Payment
+            <i class="pi pi-arrow-up-right"></i>
+          </button>
+        </section>
+  
+  
+        @if (booking.notes) {
+          <section class="details-section">
+            <h3>
+              <i class="pi pi-file-edit"></i>
+              Notes
+            </h3>
+            <p class="booking-notes">{{ booking.notes }}</p>
+          </section>
+        }
+  
+        @if (booking.cancellation_reason) {
+          <section class="details-section">
+            <h3>
+              <i class="pi pi-info-circle"></i>
+              Cancellation Reason
+            </h3>
+            <p class="booking-notes">
+              {{ booking.cancellation_reason }}
+            </p>
+          </section>
+        }
+  
+      </div>
+  
+    }
+  
+    <ng-template pTemplate="footer">
+      <button
+        type="button"
+        class="dialog-close-button"
+        (click)="closeDetails()">
+        Close
+      </button>
+    </ng-template>
+  
+  </p-dialog>
+  
+  
+  <!-- ================================================= -->
+  <!-- SEPARATE PAYMENT MANAGEMENT DIALOG -->
+  <!-- ================================================= -->
+  
+  <p-dialog
+    [(visible)]="paymentDialogVisible"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [dismissableMask]="true"
+    [style]="{ width: '680px', maxWidth: '95vw' }"
+    styleClass="lumina-dialog payment-dialog"
+    header="Payment Management"
+    (onHide)="closePaymentDialog()">
+  
+    @if (selectedBooking; as booking) {
+  
+      <div class="payment-management">
+  
+        <!-- PAYMENT HEADER -->
+        <div class="payment-intro">
+          <div class="payment-intro-icon">
+            <i class="pi pi-wallet"></i>
+          </div>
+  
+          <div>
+            <span>BOOKING PAYMENT</span>
+            <h2>{{ booking.booking_number }}</h2>
+            <p>{{ booking.client_name }}</p>
+          </div>
+        </div>
+  
+  
+        <!-- AMOUNT CARD -->
+        <div class="payment-amount-card">
+  
+          <span>Required Deposit</span>
+  
+          <div class="payment-amount-value">
+            {{ booking.deposit_amount | number:'1.0-2' }}
+            <small>MMK</small>
+          </div>
+  
+          <div class="payment-amount-footer">
+            <span>Treatment: {{ booking.treatment_name }}</span>
+  
+            <p-tag
+              [value]="getStatusLabel(booking.status)"
+              [severity]="getStatusSeverity(booking.status)">
+            </p-tag>
+          </div>
+  
+        </div>
+  
+  
+        <!-- DEMO PAYMENT -->
+        <section class="payment-section">
+  
+          <div class="payment-section-heading">
+            <div>
+              <span class="section-eyebrow">DEVELOPMENT TOOL</span>
+              <h3>Demo Payment Simulation</h3>
+            </div>
+  
+            <span class="demo-mode-badge">
+              <i class="pi pi-desktop"></i>
+              DEMO MODE
+            </span>
+          </div>
+  
+          <p class="payment-description">
+            Choose an outcome to simulate a payment transaction.
+            This is for testing only. No real money will be transferred.
+          </p>
+  
+  
+          @if (demoPaymentSuccess) {
+            <div class="payment-feedback success-feedback">
+              <i class="pi pi-check-circle"></i>
+              <span>{{ demoPaymentSuccess }}</span>
+            </div>
+          }
+  
+          @if (demoPaymentError) {
+            <div class="payment-feedback error-feedback">
+              <i class="pi pi-exclamation-circle"></i>
+              <span>{{ demoPaymentError }}</span>
+            </div>
+          }
+  
+  
+          @if (canSimulateDemoPayment(booking)) {
+  
+            <div class="simulation-options">
+  
+              <button
+                type="button"
+                class="simulation-option success-option"
+                [disabled]="demoPaymentLoading"
+                (click)="simulateDemoPayment('succeeded')">
+  
+                <span class="simulation-option-icon">
+                  <i class="pi pi-check-circle"></i>
+                </span>
+  
+                <span class="simulation-option-text">
+                  <strong>Payment Successful</strong>
+                  <small>Confirm the booking</small>
+                </span>
+  
+                <i class="pi pi-angle-right option-arrow"></i>
+              </button>
+  
+  
+              <button
+                type="button"
+                class="simulation-option failed-option"
+                [disabled]="demoPaymentLoading"
+                (click)="simulateDemoPayment('failed')">
+  
+                <span class="simulation-option-icon">
+                  <i class="pi pi-times-circle"></i>
+                </span>
+  
+                <span class="simulation-option-text">
+                  <strong>Payment Failed</strong>
+                  <small>Record a failed transaction</small>
+                </span>
+  
+                <i class="pi pi-angle-right option-arrow"></i>
+              </button>
+  
+  
+              <button
+                type="button"
+                class="simulation-option cancelled-option"
+                [disabled]="demoPaymentLoading"
+                (click)="simulateDemoPayment('cancelled')">
+  
+                <span class="simulation-option-icon">
+                  <i class="pi pi-ban"></i>
+                </span>
+  
+                <span class="simulation-option-text">
+                  <strong>Payment Cancelled</strong>
+                  <small>Record a cancelled transaction</small>
+                </span>
+  
+                <i class="pi pi-angle-right option-arrow"></i>
+              </button>
+  
+            </div>
+  
+            @if (demoPaymentLoading) {
+              <div class="simulation-loading">
+                <p-progressSpinner
+                  strokeWidth="4"
+                  animationDuration=".8s">
+                </p-progressSpinner>
+                <span>Processing demo transaction...</span>
+              </div>
+            }
+  
+          } @else {
+  
+            <div class="simulation-unavailable">
+              <i class="pi pi-lock"></i>
+  
+              <div>
+                <strong>Simulation unavailable</strong>
+                <p>
+                  Demo payment simulation is only available for
+                  bookings with Pending Payment status.
+                </p>
+              </div>
+            </div>
+  
+          }
+  
+        </section>
+  
+  
+        <!-- PAYMENT HISTORY -->
+        <section class="payment-section history-section">
+  
+          <div class="payment-section-heading">
+            <div>
+              <span class="section-eyebrow">TRANSACTION RECORDS</span>
+              <h3>Payment History</h3>
+            </div>
+  
+            <button
+              type="button"
+              class="history-refresh-button"
+              [disabled]="paymentsLoading"
+              title="Refresh payment history"
+              (click)="loadPaymentHistory(booking.id)">
+              <i
+                class="pi pi-refresh"
+                [class.pi-spin]="paymentsLoading">
+              </i>
+            </button>
+          </div>
+  
+  
+          @if (paymentsLoading) {
+  
+            <div class="history-loading">
+              <p-progressSpinner
+                strokeWidth="4"
+                animationDuration=".8s">
+              </p-progressSpinner>
+              <span>Loading payment history...</span>
+            </div>
+  
+          } @else if (paymentsError) {
+  
+            <div class="payment-feedback error-feedback">
+              <i class="pi pi-exclamation-circle"></i>
+              <span>{{ paymentsError }}</span>
+            </div>
+  
+          } @else if (payments.length > 0) {
+  
+            <div class="payment-history-list">
+  
+              @for (payment of payments; track payment.id) {
+  
+                <article class="payment-history-card">
+  
+                  <div class="history-card-top">
+                    <div>
+                      <strong class="history-amount">
+                        {{ payment.amount | number:'1.0-2' }}
+                        {{ payment.currency }}
+                      </strong>
+  
+                      <span class="history-date">
+                        {{ payment.created_at | date:'dd MMM yyyy, hh:mm a' }}
+                      </span>
+                    </div>
+  
+                    <p-tag
+                      [value]="getStatusLabel(payment.status)"
+                      [severity]="getStatusSeverity(payment.status)">
+                    </p-tag>
+                  </div>
+  
+  
+                  @if (isDemoPayment(payment)) {
+                    <span class="history-demo-label">
+                      <i class="pi pi-desktop"></i>
+                      DEMO TRANSACTION
+                    </span>
+                  }
+  
+  
+                  <div class="history-details-grid">
+  
+                    <div>
+                      <span>Provider</span>
+                      <strong>{{ payment.provider || '—' }}</strong>
+                    </div>
+  
+                    <div>
+                      <span>Method</span>
+                      <strong>{{ payment.payment_method || '—' }}</strong>
+                    </div>
+  
+                    <div>
+                      <span>Reference</span>
+                      <strong class="reference-value">
+                        {{ payment.provider_reference || '—' }}
+                      </strong>
+                    </div>
+  
+                    <div>
+                      <span>Paid At</span>
+                      <strong>
+                        {{
+                          payment.paid_at
+                            ? (payment.paid_at | date:'dd MMM yyyy, hh:mm a')
+                            : '—'
+                        }}
+                      </strong>
+                    </div>
+  
+                  </div>
+  
+  
+                  @if (getPaymentEvents(payment.id).length > 0) {
+  
+                    <div class="payment-event-list">
+                      <strong class="event-heading">Transaction Events</strong>
+  
+                      @for (
+                        event of getPaymentEvents(payment.id);
+                        track event.id
+                      ) {
+  
+                        <div class="payment-event-row">
+                          <div>
+                            <span>{{ getStatusLabel(event.event_type) }}</span>
+                            <small>
+                              {{ event.created_at | date:'dd MMM yyyy, hh:mm a' }}
+                            </small>
+                          </div>
+  
+                          @if (isDemoEvent(event)) {
+                            <span class="event-demo-label">DEMO</span>
+                          }
+                        </div>
+  
+                      }
+                    </div>
+  
+                  }
+  
+                </article>
+  
+              }
+  
+            </div>
+  
+          } @else {
+  
+            <div class="history-empty">
+              <div class="history-empty-icon">
+                <i class="pi pi-receipt"></i>
+              </div>
+  
+              <strong>No payment history yet</strong>
+  
+              <p>
+                Payment transactions for this booking will appear here.
+              </p>
+            </div>
+  
+          }
+  
+        </section>
+  
+        <div class="payment-security-note">
+          <i class="pi pi-shield"></i>
+          <span>
+            Demo transactions are for development and testing only.
+            No real payment provider is connected.
+          </span>
+        </div>
+  
+      </div>
+  
+    }
+  
+    <ng-template pTemplate="footer">
+      <button
+        type="button"
+        class="dialog-close-button"
+        (click)="closePaymentDialog()">
+        Close
+      </button>
+    </ng-template>
+  
+  </p-dialog>
+  

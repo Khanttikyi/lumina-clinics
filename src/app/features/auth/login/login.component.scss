@@ -1,0 +1,189 @@
+
+:host {
+    display: block;
+    min-height: 100vh;
+  }
+  
+  .login-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+    background:
+      radial-gradient(circle at 15% 15%, #e8efe8 0, transparent 35%),
+      radial-gradient(circle at 90% 85%, #eee9df 0, transparent 35%),
+      #f8f9f6;
+    position: relative;
+  }
+  
+  .login-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 2.5rem;
+  
+    h2 {
+      margin: 0;
+      color: #344a3a;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+    }
+  
+    span {
+      display: block;
+      margin-top: 0.2rem;
+      color: #8a9b8e;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+    }
+  }
+  
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    color: white;
+    background: #66836d;
+    font-family: Georgia, serif;
+    font-size: 1.6rem;
+  }
+  
+  .login-container {
+    width: 100%;
+    max-width: 440px;
+    padding: 2.5rem;
+    background: white;
+    border: 1px solid #e9eee8;
+    border-radius: 18px;
+    box-shadow: 0 15px 50px rgba(43, 64, 48, 0.07);
+  }
+  
+  .login-heading {
+    margin-bottom: 2rem;
+  
+    .eyebrow {
+      color: #809785;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+  
+    h1 {
+      margin: 0.7rem 0 0.5rem;
+      color: #304137;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+  
+    p {
+      margin: 0;
+      color: #8c978f;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+  }
+  
+  .login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+  
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  
+    label {
+      color: #536257;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+  
+    input,
+    :host ::ng-deep .p-password,
+    :host ::ng-deep .p-password-input {
+      width: 100%;
+    }
+  
+    input {
+      padding: 0.85rem;
+    }
+  }
+  
+  :host ::ng-deep .p-password {
+    display: flex;
+  }
+  
+  :host ::ng-deep .p-password-input {
+    width: 100%;
+    padding: 0.85rem;
+  }
+  
+  :host ::ng-deep .login-button {
+    width: 100%;
+    justify-content: center;
+    padding: 0.85rem;
+    background: #66836d;
+    border-color: #66836d;
+  }
+  
+  :host ::ng-deep .login-button:hover {
+    background: #526f59;
+    border-color: #526f59;
+  }
+  
+  .login-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.85rem;
+    border-radius: 8px;
+    color: #a34545;
+    background: #fff2f0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  
+  .login-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.75rem;
+    color: #9aa69d;
+    font-size: 0.75rem;
+  }
+  
+  .login-bottom {
+    position: absolute;
+    bottom: 1.5rem;
+    color: #a2aaa3;
+    font-size: 0.72rem;
+  }
+  
+  @media (max-width: 500px) {
+    .login-container {
+      padding: 1.6rem;
+    }
+  
+    .login-heading h1 {
+      font-size: 1.55rem;
+    }
+  }
+  
+
+  :host ::ng-deep .p-password {
+    display: flex;
+    width: 100%;
+  }
+  
+  :host ::ng-deep .p-password-input {
+    width: 100%;
+    padding: 0.85rem;
+  }

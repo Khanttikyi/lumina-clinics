@@ -1,0 +1,557 @@
+
+<p-toast></p-toast>
+
+<div class="branches-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">CLINIC MANAGEMENT</span>
+      <h1>Branches</h1>
+      <p>Manage your clinic locations and branch information.</p>
+    </div>
+
+    <button
+      pButton
+      type="button"
+      label="Add New Branch"
+      icon="pi pi-plus"
+      class="add-branch-button"
+      (click)="openCreateDialog()">
+    </button>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon total-icon">
+        <i class="pi pi-building"></i>
+      </div>
+      <div>
+        <span>Total Branches</span>
+        <h2>{{ totalBranches }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon active-icon">
+        <i class="pi pi-check-circle"></i>
+      </div>
+      <div>
+        <span>Active Branches</span>
+        <h2>{{ activeBranches }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon inactive-icon">
+        <i class="pi pi-ban"></i>
+      </div>
+      <div>
+        <span>Inactive Branches</span>
+        <h2>{{ inactiveBranches }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Branch List -->
+  <section class="content-card">
+
+    <div class="section-header">
+      <div>
+        <h2>All Branches</h2>
+        <p>View and manage your clinic locations.</p>
+      </div>
+
+      <span class="result-count">
+        {{ filteredBranches.length }} branches
+      </span>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+
+      <div class="search-box">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="text"
+          placeholder="Search branch name, code, address..."
+          [(ngModel)]="searchTerm">
+      </div>
+
+      <select
+        class="status-filter"
+        [(ngModel)]="statusFilter">
+        <option value="all">All Branches</option>
+        <option value="active">Active Only</option>
+        <option value="inactive">Inactive Only</option>
+      </select>
+
+      <button
+        pButton
+        type="button"
+        icon="pi pi-refresh"
+        class="refresh-button p-button-outlined"
+        [loading]="loading"
+        (click)="loadBranches()">
+      </button>
+
+    </div>
+
+    <!-- Table -->
+    <p-table
+      [value]="filteredBranches"
+      [loading]="loading"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      responsiveLayout="scroll"
+      styleClass="branches-table">
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Branch</th>
+          <th>Contact Information</th>
+          <th>Timezone</th>
+          <th>Status</th>
+          <th class="actions-column">Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-branch>
+        <tr>
+
+          <td>
+            <div class="branch-info">
+              <div class="branch-avatar">
+                <i class="pi pi-building"></i>
+              </div>
+
+              <div>
+                <strong>{{ branch.name }}</strong>
+                <span>{{ branch.code }}</span>
+              </div>
+            </div>
+          </td>
+
+          <td>
+            <div class="contact-info">
+              <span *ngIf="branch.phone">
+                <i class="pi pi-phone"></i>
+                {{ branch.phone }}
+              </span>
+
+              <span *ngIf="branch.email">
+                <i class="pi pi-envelope"></i>
+                {{ branch.email }}
+              </span>
+
+              <span *ngIf="!branch.phone && !branch.email">
+                No contact information
+              </span>
+            </div>
+          </td>
+
+          <td>
+            <span class="timezone-text">
+              {{ branch.timezone || 'Not specified' }}
+            </span>
+          </td>
+
+          <td>
+            <p-tag
+              [value]="branch.is_active ? 'Active' : 'Inactive'"
+              [severity]="getStatusSeverity(branch.is_active)">
+            </p-tag>
+          </td>
+
+          <td>
+            <div class="action-buttons">
+
+              <button
+                pButton
+                type="button"
+                icon="pi pi-clock"
+                class="p-button-rounded p-button-text"
+                pTooltip="Manage opening hours"
+                (click)="openOpeningHoursDialog(branch)">
+              </button>
+
+              <button
+                pButton
+                type="button"
+                icon="pi pi-pencil"
+                class="p-button-rounded p-button-text edit-action"
+                pTooltip="Edit branch"
+                (click)="openEditDialog(branch)">
+              </button>
+
+              <button
+                pButton
+                type="button"
+                [icon]="branch.is_active ? 'pi pi-ban' : 'pi pi-check-circle'"
+                class="p-button-rounded p-button-text status-action"
+                [pTooltip]="branch.is_active ? 'Deactivate branch' : 'Reactivate branch'"
+                (click)="toggleBranchStatus(branch)">
+              </button>
+
+              <button
+                pButton
+                type="button"
+                icon="pi pi-trash"
+                class="p-button-rounded p-button-text delete-action"
+                pTooltip="Delete branch"
+                [disabled]="branch.is_active"
+                (click)="openDeleteDialog(branch)">
+              </button>
+
+            </div>
+          </td>
+
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5">
+            <div class="empty-state">
+              <i class="pi pi-building"></i>
+              <h3>No branches found</h3>
+              <p>Try changing your search or add a new branch.</p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+
+  </section>
+
+</div>
+
+
+<!-- Create / Edit Branch Dialog -->
+<p-dialog
+  [(visible)]="branchDialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '600px', maxWidth: '95vw' }"
+  [header]="isEditMode ? 'Edit Branch' : 'Create New Branch'"
+  styleClass="lumina-dialog branch-dialog"
+  (onHide)="closeBranchDialog()">
+
+  <form class="branch-form" (ngSubmit)="saveBranch()">
+
+    <div class="form-intro">
+      <p>
+        {{
+          isEditMode
+            ? 'Update the branch information below.'
+            : 'Enter the details to register a new clinic branch.'
+        }}
+      </p>
+    </div>
+
+    <div class="form-grid">
+
+      <div class="form-field">
+        <label for="branchName">Branch Name <span>*</span></label>
+        <input
+          id="branchName"
+          pInputText
+          type="text"
+          [(ngModel)]="form.name"
+          name="name"
+          placeholder="e.g. Lumina Yangon"
+          required>
+      </div>
+
+      <div class="form-field">
+        <label for="branchCode">Branch Code <span>*</span></label>
+        <input
+          id="branchCode"
+          pInputText
+          type="text"
+          [(ngModel)]="form.code"
+          name="code"
+          placeholder="e.g. YGN01"
+          required>
+      </div>
+
+      <div class="form-field full-width">
+        <label for="branchAddress">Address</label>
+        <input
+          id="branchAddress"
+          pInputText
+          type="text"
+          [(ngModel)]="form.address"
+          name="address"
+          placeholder="Enter branch address">
+      </div>
+
+      <div class="form-field">
+        <label for="branchPhone">Phone</label>
+        <input
+          id="branchPhone"
+          pInputText
+          type="text"
+          [(ngModel)]="form.phone"
+          name="phone"
+          placeholder="Enter phone number">
+      </div>
+
+      <div class="form-field">
+        <label for="branchEmail">Email</label>
+        <input
+          id="branchEmail"
+          pInputText
+          type="email"
+          [(ngModel)]="form.email"
+          name="email"
+          placeholder="Enter email address">
+      </div>
+
+      <div class="form-field full-width">
+        <label for="branchTimezone">Timezone</label>
+        <input
+          id="branchTimezone"
+          pInputText
+          type="text"
+          [(ngModel)]="form.timezone"
+          name="timezone"
+          placeholder="Asia/Yangon">
+      </div>
+
+      <div class="form-field full-width">
+        <label>Branch Status</label>
+
+        <div class="status-toggle">
+          <label class="toggle-option">
+            <input
+              type="checkbox"
+              [(ngModel)]="form.is_active"
+              name="is_active">
+            <span class="toggle-switch"></span>
+            <span>
+              {{ form.is_active ? 'Active branch' : 'Inactive branch' }}
+            </span>
+          </label>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dialog-footer">
+
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="cancel-button p-button-text"
+        [disabled]="saving"
+        (click)="closeBranchDialog()">
+      </button>
+
+      <button
+        pButton
+        type="submit"
+        [label]="isEditMode ? 'Save Changes' : 'Create Branch'"
+        icon="pi pi-check"
+        class="save-button"
+        [loading]="saving">
+      </button>
+
+    </div>
+
+  </form>
+
+</p-dialog>
+
+
+<!-- Branch Opening Hours Dialog -->
+<p-dialog
+  [(visible)]="openingHoursDialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!openingHoursSaving"
+  [closeOnEscape]="!openingHoursSaving"
+  [style]="{ width: '650px', maxWidth: '95vw' }"
+  header="Branch Opening Hours"
+  styleClass="lumina-dialog opening-hours-dialog"
+  (onHide)="closeOpeningHoursDialog()">
+
+  <div class="opening-hours-content">
+
+    <div class="opening-hours-intro">
+      <div class="opening-hours-icon">
+        <i class="pi pi-clock"></i>
+      </div>
+
+      <div>
+        <h3>{{ selectedBranchForHours?.name }}</h3>
+        <p>Configure the weekly opening schedule for this clinic.</p>
+      </div>
+    </div>
+
+    <div *ngIf="openingHoursLoading" class="opening-hours-loading">
+      <i class="pi pi-spin pi-spinner"></i>
+      <span>Loading opening hours...</span>
+    </div>
+
+    <div
+      *ngIf="!openingHoursLoading"
+      class="opening-hours-list">
+
+      <div
+        class="opening-hour-row"
+        *ngFor="let day of openingHours">
+
+        <div class="opening-day-name">
+          <strong>{{ day.dayName }}</strong>
+        </div>
+
+        <div class="opening-time-fields">
+
+          <ng-container *ngIf="!day.is_closed; else closedLabel">
+
+            <input
+              type="time"
+              class="opening-time-input"
+              [(ngModel)]="day.opens_at"
+              [name]="'open-' + day.weekday"
+              [disabled]="openingHoursSaving">
+
+            <span class="time-separator">to</span>
+
+            <input
+              type="time"
+              class="opening-time-input"
+              [(ngModel)]="day.closes_at"
+              [name]="'close-' + day.weekday"
+              [disabled]="openingHoursSaving">
+
+          </ng-container>
+
+          <ng-template #closedLabel>
+            <span class="closed-day-label">
+              <i class="pi pi-moon"></i>
+              Closed
+            </span>
+          </ng-template>
+
+        </div>
+
+        <label class="closed-day-toggle">
+          <input
+            type="checkbox"
+            [(ngModel)]="day.is_closed"
+            [name]="'closed-' + day.weekday"
+            [disabled]="openingHoursSaving"
+            (ngModelChange)="onOpeningDayClosedChange(day)">
+
+          <span>Closed</span>
+        </label>
+
+      </div>
+
+    </div>
+
+    <div class="opening-hours-note" *ngIf="!openingHoursLoading">
+      <i class="pi pi-info-circle"></i>
+      <span>
+        These hours repeat every week. Appointment availability also depends
+        on therapist schedules and room availability.
+      </span>
+    </div>
+
+  </div>
+
+  <div class="dialog-footer">
+
+    <button
+      pButton
+      type="button"
+      label="Cancel"
+      class="cancel-button p-button-text"
+      [disabled]="openingHoursSaving"
+      (click)="closeOpeningHoursDialog()">
+    </button>
+
+    <button
+      pButton
+      type="button"
+      label="Save Opening Hours"
+      icon="pi pi-check"
+      class="save-button"
+      [disabled]="openingHoursLoading"
+      [loading]="openingHoursSaving"
+      (click)="saveOpeningHours()">
+    </button>
+
+  </div>
+
+</p-dialog>
+
+
+<!-- Permanent Delete Confirmation -->
+<p-dialog
+  [(visible)]="deleteDialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '440px', maxWidth: '95vw' }"
+  header="Delete Branch"
+  styleClass="lumina-dialog delete-branch-dialog"
+  (onHide)="closeDeleteDialog()">
+
+  <div class="delete-confirmation">
+
+    <div class="delete-warning-icon">
+      <i class="pi pi-exclamation-triangle"></i>
+    </div>
+
+    <h3>Are you absolutely sure?</h3>
+
+    <p>
+      You are about to permanently delete
+      <strong>{{ branchToDelete?.name }}</strong>.
+      This action cannot be undone.
+    </p>
+
+    <div class="delete-notice">
+      <i class="pi pi-info-circle"></i>
+      The system will check for related bookings, rooms, therapist
+      assignments and other records before deleting this branch.
+    </div>
+
+  </div>
+
+  <div class="dialog-footer">
+
+    <button
+      pButton
+      type="button"
+      label="Cancel"
+      class="cancel-button p-button-text"
+      [disabled]="deleting"
+      (click)="closeDeleteDialog()">
+    </button>
+
+    <button
+      pButton
+      type="button"
+      label="Permanently Delete"
+      icon="pi pi-trash"
+      class="permanent-delete-button"
+      [loading]="deleting"
+      (click)="deleteBranch()">
+    </button>
+
+  </div>
+
+</p-dialog>

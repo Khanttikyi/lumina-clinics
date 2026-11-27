@@ -1,0 +1,427 @@
+
+<div class="treatments-page">
+
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">SERVICE MANAGEMENT</div>
+        <h1>Treatments</h1>
+        <p>Manage clinic treatments, durations and global pricing.</p>
+      </div>
+  
+      <button class="primary-button" (click)="openCreateDialog()">
+        <i class="pi pi-plus"></i>
+        Add Treatment
+      </button>
+    </div>
+  
+    <div
+      *ngIf="message"
+      class="message-banner"
+      [ngClass]="messageType">
+      <i
+        class="pi"
+        [ngClass]="messageType === 'success'
+          ? 'pi-check-circle'
+          : 'pi-exclamation-circle'">
+      </i>
+      {{ message }}
+      <button type="button" (click)="message = ''">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+  
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="pi pi-list"></i>
+        </div>
+        <div>
+          <span>Total Treatments</span>
+          <strong>{{ totalTreatments }}</strong>
+        </div>
+      </div>
+  
+      <div class="stat-card">
+        <div class="stat-icon active-icon">
+          <i class="pi pi-check-circle"></i>
+        </div>
+        <div>
+          <span>Active Treatments</span>
+          <strong>{{ activeTreatments }}</strong>
+        </div>
+      </div>
+  
+      <div class="stat-card">
+        <div class="stat-icon inactive-icon">
+          <i class="pi pi-pause-circle"></i>
+        </div>
+        <div>
+          <span>Inactive Treatments</span>
+          <strong>{{ inactiveTreatments }}</strong>
+        </div>
+      </div>
+  
+      <div class="stat-card">
+        <div class="stat-icon price-icon">
+          <i class="pi pi-wallet"></i>
+        </div>
+        <div>
+          <span>Average Price</span>
+          <strong>{{ formatPrice(averagePrice) }} <small>MMK</small></strong>
+        </div>
+      </div>
+    </div>
+  
+    <div class="content-card">
+  
+      <div class="table-toolbar">
+        <div>
+          <h2>All Treatments</h2>
+          <p>Global prices apply to every Lumina Clinics branch.</p>
+        </div>
+  
+        <div class="filters">
+          <div class="search-box">
+            <i class="pi pi-search"></i>
+            <input
+              type="text"
+              placeholder="Search treatments..."
+              [(ngModel)]="searchTerm"
+              (input)="applyFilters()">
+          </div>
+  
+          <select
+            [(ngModel)]="statusFilter"
+            (change)="applyFilters()">
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+  
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>TREATMENT</th>
+              <th>CODE</th>
+              <th>DURATION</th>
+              <th>GLOBAL PRICE</th>
+              <th>STATUS</th>
+              <th class="action-heading">ACTIONS</th>
+            </tr>
+          </thead>
+  
+          <tbody>
+            <tr *ngIf="loading">
+              <td colspan="6" class="empty-state">
+                <i class="pi pi-spin pi-spinner"></i>
+                Loading treatments...
+              </td>
+            </tr>
+  
+            <tr
+              *ngFor="let treatment of filteredTreatments"
+              class="treatment-row">
+  
+              <td>
+                <div class="treatment-name">
+                  <div class="treatment-avatar">
+                    {{ treatment.name.charAt(0) }}
+                  </div>
+                  <div>
+                    <strong>{{ treatment.name }}</strong>
+                    <span>
+                      {{ treatment.description || 'No description provided' }}
+                    </span>
+                  </div>
+                </div>
+              </td>
+  
+              <td>
+                <span class="code-label">{{ treatment.code }}</span>
+              </td>
+  
+              <td>
+                <span class="duration-label">
+                  <i class="pi pi-clock"></i>
+                  {{ treatment.duration_minutes }} min
+                </span>
+              </td>
+  
+              <td>
+                <div class="price-cell">
+                  <strong>{{ formatPrice(treatment.price) }}</strong>
+                  <span>MMK</span>
+                </div>
+              </td>
+  
+              <td>
+                <span
+                  class="status-badge"
+                  [class.status-active]="treatment.is_active"
+                  [class.status-inactive]="!treatment.is_active">
+                  <span class="status-dot"></span>
+                  {{ treatment.is_active ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+  
+              <td>
+                <div class="action-buttons">
+                  <button
+                    type="button"
+                    class="icon-button edit-button"
+                    title="Edit treatment"
+                    (click)="openEditDialog(treatment)">
+                    <i class="pi pi-pencil"></i>
+                  </button>
+  
+                  <button
+                    type="button"
+                    class="icon-button toggle-button"
+                    [title]="treatment.is_active ? 'Deactivate' : 'Activate'"
+                    (click)="toggleStatus(treatment)">
+                    <i
+                      class="pi"
+                      [ngClass]="treatment.is_active
+                        ? 'pi-pause'
+                        : 'pi-play'">
+                    </i>
+                  </button>
+  
+                  <button
+                    type="button"
+                    class="icon-button delete-button"
+                    title="Delete treatment"
+                    (click)="confirmDelete(treatment)">
+                    <i class="pi pi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+  
+            <tr
+              *ngIf="!loading && filteredTreatments.length === 0">
+              <td colspan="6" class="empty-state">
+                <i class="pi pi-inbox"></i>
+                <strong>No treatments found</strong>
+                <span>Try changing your search or filters.</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+  
+      <div class="table-footer">
+        Showing {{ filteredTreatments.length }} of {{ totalTreatments }} treatments
+      </div>
+  
+    </div>
+  </div>
+  
+  <!-- CREATE / EDIT DIALOG -->
+  <div
+    class="dialog-overlay"
+    *ngIf="dialogVisible"
+    (click)="closeDialog()">
+  
+    <div
+      class="dialog-container"
+      (click)="$event.stopPropagation()">
+  
+      <div class="dialog-header">
+        <div>
+          <span class="eyebrow">
+            TREATMENT CONFIGURATION
+          </span>
+          <h2>{{ editingTreatment ? 'Edit Treatment' : 'Add New Treatment' }}</h2>
+          <p>Set the treatment details and global pricing.</p>
+        </div>
+  
+        <button
+          type="button"
+          class="close-button"
+          (click)="closeDialog()">
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+  
+      <form [formGroup]="treatmentForm" (ngSubmit)="saveTreatment()">
+  
+        <div class="dialog-body">
+  
+          <div class="form-group">
+            <label>Treatment Name <span>*</span></label>
+            <input
+              type="text"
+              formControlName="name"
+              placeholder="e.g. Hydrating Facial">
+  
+            <small
+              class="validation-error"
+              *ngIf="nameControl?.touched && nameControl?.hasError('required')">
+              Treatment name is required.
+            </small>
+          </div>
+  
+          <div class="form-group">
+            <label>Treatment Code <span>*</span></label>
+            <input
+              type="text"
+              formControlName="code"
+              placeholder="e.g. HYD-FACIAL">
+  
+            <small class="input-hint">
+              Use letters, numbers, hyphens or underscores.
+            </small>
+  
+            <small
+              class="validation-error"
+              *ngIf="codeControl?.touched && codeControl?.invalid">
+              Enter a valid treatment code.
+            </small>
+          </div>
+  
+          <div class="form-group">
+            <label>Description</label>
+            <textarea
+              formControlName="description"
+              rows="3"
+              placeholder="Describe the treatment...">
+            </textarea>
+          </div>
+  
+          <div class="form-row">
+  
+            <div class="form-group">
+              <label>Duration <span>*</span></label>
+              <select formControlName="duration_minutes">
+                <option
+                  *ngFor="let option of durationOptions"
+                  [ngValue]="option.value">
+                  {{ option.label }}
+                </option>
+              </select>
+            </div>
+  
+            <div class="form-group">
+              <label>Treatment Price <span>*</span></label>
+  
+              <div class="price-input-wrapper">
+                <input
+                  type="number"
+                  formControlName="price"
+                  min="0"
+                  max="999999999"
+                  step="1000"
+                  placeholder="0">
+                <span>MMK</span>
+              </div>
+  
+              <small
+                class="validation-error"
+                *ngIf="priceControl?.touched && priceControl?.invalid">
+                Enter a valid price greater than or equal to zero.
+              </small>
+            </div>
+  
+          </div>
+  
+          <div class="global-price-note">
+            <i class="pi pi-info-circle"></i>
+            <div>
+              <strong>Global pricing</strong>
+              <p>This price will apply to all six Lumina Clinics branches.</p>
+            </div>
+          </div>
+  
+          <div class="status-form-row">
+            <div>
+              <strong>Treatment Status</strong>
+              <p>Inactive treatments cannot be selected for new bookings.</p>
+            </div>
+  
+            <label class="switch">
+              <input type="checkbox" formControlName="is_active">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+  
+        </div>
+  
+        <div class="dialog-footer">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="closeDialog()"
+            [disabled]="saving">
+            Cancel
+          </button>
+  
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="saving">
+            <i
+              class="pi"
+              [ngClass]="saving ? 'pi-spin pi-spinner' : 'pi-check'">
+            </i>
+            {{ saving
+              ? 'Saving...'
+              : (editingTreatment ? 'Save Changes' : 'Create Treatment') }}
+          </button>
+        </div>
+  
+      </form>
+    </div>
+  </div>
+  
+  <!-- DELETE CONFIRMATION -->
+  <div
+    class="dialog-overlay"
+    *ngIf="deleteDialogVisible"
+    (click)="closeDeleteDialog()">
+  
+    <div
+      class="delete-dialog"
+      (click)="$event.stopPropagation()">
+  
+      <div class="delete-icon">
+        <i class="pi pi-exclamation-triangle"></i>
+      </div>
+  
+      <h2>Delete Treatment?</h2>
+  
+      <p>
+        Are you sure you want to delete
+        <strong>{{ treatmentToDelete?.name }}</strong>?
+        This action may be blocked if the treatment is used by branches
+        or existing bookings.
+      </p>
+  
+      <div class="delete-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="closeDeleteDialog()"
+          [disabled]="deleting">
+          Cancel
+        </button>
+  
+        <button
+          type="button"
+          class="danger-button"
+          (click)="deleteTreatment()"
+          [disabled]="deleting">
+          <i
+            class="pi"
+            [ngClass]="deleting ? 'pi-spin pi-spinner' : 'pi-trash'">
+          </i>
+          {{ deleting ? 'Deleting...' : 'Delete Treatment' }}
+        </button>
+      </div>
+  
+    </div>
+  </div>
+  

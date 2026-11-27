@@ -1,1 +1,79 @@
-/* You can add global styles to this file, and also import other style files */
+@import "primeng/resources/themes/lara-light-green/theme.css";
+@import "primeng/resources/primeng.css";
+@import "primeicons/primeicons.css";
+
+:root {
+  --lumina-primary: #426b55;
+  --lumina-background: #f8f8f5;
+  --lumina-surface: #ffffff;
+  --lumina-text: #252820;
+  --lumina-muted: #85897f;
+  --lumina-border: #e8e9e2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: Arial, sans-serif;
+  background: var(--lumina-background);
+  color: var(--lumina-text);
+}/* You can add global styles to this file, and also import other style files */
+/* Keep PrimeNG overlays above the booking dialog */
+.p-datepicker,
+.p-dropdown-panel {
+  z-index: 20000 !important;
+}
+
+/* Compact calendar popup */
+.p-datepicker {
+  width: 300px !important;
+  min-width: 300px !important;
+  padding: 8px !important;
+  font-size: 13px !important;
+}
+
+.p-datepicker .p-datepicker-header {
+  padding: 6px !important;
+}
+
+.p-datepicker .p-datepicker-title {
+  font-size: 13px !important;
+}
+
+.p-datepicker table {
+  margin: 4px 0 !important;
+  font-size: 12px !important;
+}
+
+.p-datepicker table th {
+  padding: 4px !important;
+}
+
+.p-datepicker table td {
+  padding: 1px !important;
+}
+
+.p-datepicker table td > span {
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 12px !important;
+}
+
+.p-datepicker .p-datepicker-buttonbar {
+  padding: 6px !important;
+}
+
+/* Compact dropdown options */
+.p-dropdown-panel .p-dropdown-items {
+  padding: 4px !important;
+}
+
+.p-dropdown-panel .p-dropdown-item {
+  padding: 9px 12px !important;
+  font-size: 13px !important;
+}

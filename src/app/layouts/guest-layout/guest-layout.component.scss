@@ -1,0 +1,157 @@
+
+:host {
+    display: block;
+  }
+  
+  .guest-layout {
+    min-height: 100vh;
+    background: #faf9f6;
+    color: #263b30;
+    font-family: inherit;
+  }
+  
+  .site-header {
+    height: 84px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #faf9f6;
+    border-bottom: 1px solid #eae9e1;
+  }
+  
+  .brand,
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: #294c3b;
+  }
+  
+  .brand-symbol {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #a8b7a5;
+    border-radius: 50%;
+    font-family: Georgia, serif;
+    font-size: 27px;
+  }
+  
+  .brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  
+  .brand-copy strong {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 3px;
+  }
+  
+  .brand-copy small {
+    font-size: 9px;
+    letter-spacing: 4px;
+  }
+  
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 38px;
+  }
+  
+  .desktop-nav a {
+    color: #68766c;
+    text-decoration: none;
+    font-size: 13px;
+    transition: color .2s;
+  }
+  
+  .desktop-nav a:hover {
+    color: #294c3b;
+  }
+  
+  .header-book {
+    padding: 14px 20px;
+    background: #315c46;
+    color: white;
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: .3px;
+    transition: background .2s;
+  }
+  
+  .header-book:hover {
+    background: #244735;
+  }
+  
+  .header-book i {
+    margin-left: 8px;
+  }
+  
+  .site-footer {
+    min-height: 100px;
+    padding: 25px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #f0f1e9;
+    color: #748077;
+    font-size: 12px;
+  }
+  
+  .site-footer p {
+    margin: 0;
+  }
+  
+  .footer-brand .brand-symbol {
+    width: 35px;
+    height: 35px;
+    font-size: 21px;
+  }
+  
+  .footer-brand .brand-copy strong {
+    font-size: 16px;
+  }
+  
+  @media (max-width: 760px) {
+    .site-header {
+      height: 72px;
+      padding: 0 20px;
+    }
+  
+    .desktop-nav {
+      display: none;
+    }
+  
+    .header-book {
+      padding: 12px;
+      font-size: 11px;
+    }
+  
+    .site-footer {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+  
+  @media (max-width: 380px) {
+    .brand-copy strong {
+      font-size: 16px;
+    }
+  
+    .brand-symbol {
+      width: 36px;
+      height: 36px;
+    }
+  
+    .header-book {
+      font-size: 10px;
+    }
+  }
+  

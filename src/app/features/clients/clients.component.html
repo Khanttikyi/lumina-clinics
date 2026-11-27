@@ -1,0 +1,460 @@
+
+<p-toast></p-toast>
+
+<div class="clients-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">CUSTOMER MANAGEMENT</span>
+      <h1>Clients</h1>
+      <p>Manage client profiles, memberships and booking history.</p>
+    </div>
+
+    <button
+      pButton
+      type="button"
+      label="Add Client"
+      icon="pi pi-plus"
+      class="add-button"
+      (click)="openCreate()">
+    </button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon total"><i class="pi pi-users"></i></div>
+      <div>
+        <span>Total Clients</span>
+        <strong>{{ clients.length }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon active"><i class="pi pi-user-check"></i></div>
+      <div>
+        <span>Active Clients</span>
+        <strong>{{ activeCount }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon inactive"><i class="pi pi-user-minus"></i></div>
+      <div>
+        <span>Inactive Clients</span>
+        <strong>{{ inactiveCount }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+
+    <div class="toolbar">
+      <span class="p-input-icon-left search-box">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="text"
+          placeholder="Search name, phone or email..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilters()">
+      </span>
+
+      <p-dropdown
+        [options]="statusOptions"
+        [(ngModel)]="statusFilter"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="All Status"
+        (onChange)="applyFilters()">
+      </p-dropdown>
+    </div>
+
+    <p-table
+      [value]="filteredClients"
+      [loading]="loading"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      responsiveLayout="scroll"
+      styleClass="clients-table">
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Client</th>
+          <th>Contact</th>
+          <th>Preferred Therapist</th>
+          <th>Joined</th>
+          <th>Status</th>
+          <th class="action-column">Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-client>
+        <tr>
+          <td>
+            <div class="client-cell">
+              <div class="avatar">
+                {{ client.full_name.charAt(0).toUpperCase() }}
+              </div>
+              <div>
+                <strong>{{ client.full_name }}</strong>
+                <small>{{ client.phone }}</small>
+              </div>
+            </div>
+          </td>
+
+          <td>
+            <span>{{ client.email || 'No email' }}</span>
+          </td>
+
+          <td>
+            <span *ngIf="client.preferred_therapist">
+              {{ client.preferred_therapist.full_name }}
+            </span>
+            <span
+              class="muted"
+              *ngIf="!client.preferred_therapist">
+              Not assigned
+            </span>
+            <small
+              class="required-label"
+              *ngIf="client.requires_preferred_therapist">
+              Required
+            </small>
+          </td>
+
+          <td>{{ formatDate(client.created_at) }}</td>
+
+          <td>
+            <p-tag
+              [value]="client.is_active ? 'Active' : 'Inactive'"
+              [severity]="getClientStatusSeverity(client.is_active)">
+            </p-tag>
+          </td>
+
+          <td>
+            <div class="action-buttons">
+              <button
+                pButton
+                type="button"
+                icon="pi pi-eye"
+                class="p-button-text p-button-rounded p-button-secondary"
+                pTooltip="View details"
+                (click)="openDetails(client)">
+              </button>
+
+              <button
+                pButton
+                type="button"
+                icon="pi pi-pencil"
+                class="p-button-text p-button-rounded p-button-secondary"
+                pTooltip="Edit client"
+                (click)="openEdit(client)">
+              </button>
+
+              <button
+                pButton
+                type="button"
+                [icon]="client.is_active ? 'pi pi-ban' : 'pi pi-check-circle'"
+                class="p-button-text p-button-rounded p-button-secondary"
+                [pTooltip]="client.is_active ? 'Deactivate' : 'Activate'"
+                (click)="toggleStatus(client)">
+              </button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="empty-state">
+            <i class="pi pi-users"></i>
+            <strong>No clients found</strong>
+            <span>Try changing your search or filters.</span>
+          </td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+  </div>
+</div>
+
+<!-- CREATE / EDIT CLIENT -->
+<p-dialog
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '620px', maxWidth: '95vw' }"
+  [header]="editing ? 'Edit Client' : 'Add New Client'"
+  styleClass="client-dialog">
+
+  <form [formGroup]="clientForm" (ngSubmit)="saveClient()">
+
+    <div class="form-grid">
+
+      <div class="form-field full">
+        <label>Full Name <span>*</span></label>
+        <input
+          pInputText
+          formControlName="full_name"
+          placeholder="Enter client's full name">
+        <small
+          class="field-error"
+          *ngIf="clientForm.get('full_name')?.touched &&
+                 clientForm.get('full_name')?.invalid">
+          Please enter a valid name.
+        </small>
+      </div>
+
+      <div class="form-field">
+        <label>Phone Number <span>*</span></label>
+        <input
+          pInputText
+          formControlName="phone"
+          placeholder="09xxxxxxxxx">
+      </div>
+
+      <div class="form-field">
+        <label>Email Address</label>
+        <input
+          pInputText
+          formControlName="email"
+          placeholder="client@example.com">
+        <small
+          class="field-error"
+          *ngIf="clientForm.get('email')?.touched &&
+                 clientForm.get('email')?.invalid">
+          Please enter a valid email.
+        </small>
+      </div>
+
+      <div class="form-field">
+        <label>Date of Birth</label>
+        <p-calendar
+          formControlName="date_of_birth"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          [maxDate]="null"
+          placeholder="Select date"
+          appendTo="body">
+        </p-calendar>
+      </div>
+
+      <div class="form-field">
+        <label>Preferred Therapist</label>
+        <p-dropdown
+          formControlName="preferred_therapist_id"
+          [options]="therapistOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select therapist"
+          [showClear]="true"
+          appendTo="body">
+        </p-dropdown>
+      </div>
+
+      <div class="form-field full switch-field">
+        <div>
+          <label>Require Preferred Therapist</label>
+          <small>Only allow bookings with this therapist.</small>
+        </div>
+        <p-inputSwitch
+          formControlName="requires_preferred_therapist">
+        </p-inputSwitch>
+      </div>
+
+      <div class="form-field full">
+        <label>Notes</label>
+        <textarea
+          pInputTextarea
+          formControlName="notes"
+          rows="4"
+          placeholder="Additional client information...">
+        </textarea>
+      </div>
+
+      <div class="form-field full switch-field" *ngIf="editing">
+        <div>
+          <label>Client Status</label>
+          <small>Enable or disable this client's account.</small>
+        </div>
+        <p-inputSwitch formControlName="is_active"></p-inputSwitch>
+      </div>
+
+    </div>
+
+    <div class="dialog-footer">
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="p-button-text cancel-button"
+        (click)="dialogVisible = false">
+      </button>
+
+      <button
+        pButton
+        type="submit"
+        [label]="editing ? 'Save Changes' : 'Create Client'"
+        icon="pi pi-check"
+        [loading]="saving"
+        class="add-button">
+      </button>
+    </div>
+
+  </form>
+</p-dialog>
+
+<!-- CLIENT DETAILS -->
+<p-dialog
+  [(visible)]="detailsVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '900px', maxWidth: '96vw' }"
+  header="Client Details"
+  styleClass="client-details-dialog"
+  (onHide)="closeDetails()">
+
+  <ng-container *ngIf="selectedClient as client">
+
+    <div class="details-profile">
+      <div class="large-avatar">
+        {{ client.full_name.charAt(0).toUpperCase() }}
+      </div>
+
+      <div class="profile-info">
+        <h2>{{ client.full_name }}</h2>
+        <span>{{ client.phone }}</span>
+        <span>{{ client.email || 'No email provided' }}</span>
+      </div>
+
+      <p-tag
+        [value]="client.is_active ? 'Active Client' : 'Inactive Client'"
+        [severity]="getClientStatusSeverity(client.is_active)">
+      </p-tag>
+    </div>
+
+    <div class="details-meta">
+      <div>
+        <span>Date of Birth</span>
+        <strong>{{ formatDate(client.date_of_birth) }}</strong>
+      </div>
+      <div>
+        <span>Preferred Therapist</span>
+        <strong>
+          {{ client.preferred_therapist?.full_name || 'None' }}
+        </strong>
+      </div>
+      <div>
+        <span>Joined</span>
+        <strong>{{ formatDate(client.created_at) }}</strong>
+      </div>
+      <div>
+        <span>Therapist Required</span>
+        <strong>
+          {{ client.requires_preferred_therapist ? 'Yes' : 'No' }}
+        </strong>
+      </div>
+    </div>
+
+    <div class="notes-box" *ngIf="client.notes">
+      <strong>Client Notes</strong>
+      <p>{{ client.notes }}</p>
+    </div>
+
+    <p-tabView>
+
+      <p-tabPanel header="Booking History">
+        <p-table
+          [value]="bookings"
+          [paginator]="bookings.length > 5"
+          [rows]="5"
+          responsiveLayout="scroll">
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Booking No.</th>
+              <th>Treatment</th>
+              <th>Branch</th>
+              <th>Appointment</th>
+              <th>Price</th>
+              <th>Status</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-booking>
+            <tr>
+              <td>{{ booking.booking_number }}</td>
+              <td>{{ booking.treatment?.name || '—' }}</td>
+              <td>{{ booking.branch?.name || '—' }}</td>
+              <td>{{ formatDateTime(booking.start_at) }}</td>
+              <td>{{ formatPrice(booking.treatment_price) }}</td>
+              <td>
+                <p-tag
+                  [value]="booking.status"
+                  [severity]="getStatusSeverity(booking.status)">
+                </p-tag>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="6" class="empty-state">
+                No booking history found.
+              </td>
+            </tr>
+          </ng-template>
+
+        </p-table>
+      </p-tabPanel>
+
+      <p-tabPanel header="Memberships">
+        <div class="membership-list" *ngIf="memberships.length">
+          <div class="membership-card" *ngFor="let membership of memberships">
+            <div>
+              <strong>{{ membership.membership_name }}</strong>
+              <span>
+                {{ formatDate(membership.starts_at) }}
+                –
+                {{ formatDate(membership.ends_at) }}
+              </span>
+            </div>
+
+            <p-tag
+              [value]="membership.status"
+              [severity]="getStatusSeverity(membership.status)">
+            </p-tag>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="!memberships.length">
+          No memberships found.
+        </div>
+      </p-tabPanel>
+
+    </p-tabView>
+
+    <div class="dialog-footer">
+      <button
+        pButton
+        type="button"
+        label="Edit Client"
+        icon="pi pi-pencil"
+        class="add-button"
+        (click)="detailsVisible = false; openEdit(client)">
+      </button>
+
+      <button
+        pButton
+        type="button"
+        label="Close"
+        class="p-button-text cancel-button"
+        (click)="closeDetails()">
+      </button>
+    </div>
+
+  </ng-container>
+</p-dialog>

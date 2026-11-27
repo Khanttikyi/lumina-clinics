@@ -1,0 +1,881 @@
+
+:host {
+    display: block;
+    color: #34483e;
+  }
+  
+  .therapists-page {
+    padding: 28px;
+    background: #f7f8f4;
+    min-height: 100%;
+  }
+  
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+  
+    .eyebrow {
+      color: #839488;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+    }
+  
+    h1 {
+      margin: 0;
+      color: #34483e;
+      font-size: 28px;
+      font-weight: 700;
+    }
+  
+    p {
+      margin: 7px 0 0;
+      color: #829087;
+      font-size: 13px;
+    }
+  }
+  
+  .primary-button {
+    background: #617d68 !important;
+    border: 1px solid #617d68 !important;
+    color: #fff !important;
+    border-radius: 9px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    padding: 11px 17px !important;
+    box-shadow: none !important;
+  
+    &:hover {
+      background: #4e6955 !important;
+      border-color: #4e6955 !important;
+    }
+  
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+  
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 24px;
+  }
+  
+  .summary-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e9ede7;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(44, 65, 50, 0.025);
+  
+    > div:last-child {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+  
+    span {
+      color: #849087;
+      font-size: 12px;
+    }
+  
+    strong {
+      color: #34483e;
+      font-size: 25px;
+      font-weight: 700;
+    }
+  }
+  
+  .summary-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 17px;
+  }
+  
+  .total-icon {
+    color: #617d68;
+    background: #edf3ed;
+  }
+  
+  .active-icon {
+    color: #4d8a65;
+    background: #edf6ef;
+  }
+  
+  .inactive-icon {
+    color: #9a927d;
+    background: #f5f2eb;
+  }
+  
+  .content-card {
+    background: #fff;
+    border: 1px solid #e9ede7;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 3px 14px rgba(44, 65, 50, 0.025);
+  }
+  
+  .content-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 23px 24px;
+    border-bottom: 1px solid #edf0eb;
+  
+    h2 {
+      color: #34483e;
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+  
+    p {
+      color: #929b93;
+      font-size: 12px;
+      margin: 5px 0 0;
+    }
+  }
+  
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 39px;
+    padding: 0 12px;
+    border: 1px solid #e3e9e2;
+    border-radius: 8px;
+    background: #fff;
+    color: #849087;
+  
+    i {
+      font-size: 13px;
+    }
+  
+    input {
+      width: 190px;
+      border: 0 !important;
+      outline: 0 !important;
+      box-shadow: none !important;
+      font-size: 12px;
+      padding: 0 !important;
+  
+      &::placeholder {
+        color: #a0aaa1;
+      }
+    }
+  }
+  
+  :host ::ng-deep .status-filter {
+    min-width: 135px;
+    border-radius: 8px;
+    border-color: #e3e9e2;
+  
+    .p-dropdown-label {
+      font-size: 12px;
+      padding: 10px 12px;
+    }
+  }
+  
+  :host ::ng-deep .therapist-table {
+    .p-datatable-thead > tr > th {
+      background: #fbfcfa;
+      color: #89958b;
+      border-color: #edf0eb;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 15px 17px;
+      white-space: nowrap;
+    }
+  
+    .p-datatable-tbody > tr > td {
+      padding: 15px 17px;
+      border-color: #f0f2ee;
+      color: #526258;
+      font-size: 12px;
+      vertical-align: middle;
+    }
+  
+    .p-datatable-tbody > tr:hover {
+      background: #fbfcfa;
+    }
+  
+    .p-paginator {
+      padding: 12px 16px;
+      border: 0;
+      border-top: 1px solid #edf0eb;
+      font-size: 11px;
+    }
+  
+    .p-paginator .p-paginator-current {
+      color: #89958b;
+      font-size: 11px;
+    }
+  }
+  
+  .therapist-identity {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  
+    > div:last-child {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+  
+    strong {
+      color: #34483e;
+      font-size: 12px;
+      font-weight: 650;
+    }
+  
+    small {
+      color: #a0aaa1;
+      font-size: 10px;
+    }
+  }
+  
+  .avatar {
+    flex: 0 0 37px;
+    width: 37px;
+    height: 37px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf0e9;
+    border-radius: 11px;
+    color: #617d68;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  
+  .contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  
+    span {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #68776c;
+      font-size: 11px;
+    }
+  
+    i {
+      color: #9aa69b;
+      font-size: 11px;
+    }
+  
+    small {
+      color: #a2aaa3;
+      font-size: 11px;
+    }
+  }
+  
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-width: 210px;
+  
+    small {
+      color: #a0aaa1;
+      font-size: 11px;
+    }
+  }
+  
+  .soft-tag {
+    display: inline-flex;
+    padding: 5px 8px;
+    background: #eff4ee;
+    border-radius: 6px;
+    color: #617d68;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  
+  .treatment-count {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  
+    .count-number {
+      min-width: 25px;
+      height: 25px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f1f3ec;
+      border-radius: 7px;
+      color: #617d68;
+      font-weight: 700;
+    }
+  
+    span:last-child {
+      color: #89958b;
+      font-size: 10px;
+    }
+  }
+  
+  .actions-column {
+    width: 170px;
+    text-align: center !important;
+  }
+  
+  .action-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+  }
+  
+  :host ::ng-deep .action-button {
+    width: 31px !important;
+    height: 31px !important;
+    color: #74877a !important;
+  
+    &:hover {
+      background: #edf3ed !important;
+      color: #4e6955 !important;
+    }
+  
+    .p-button-icon {
+      font-size: 12px;
+    }
+  }
+  
+  :host ::ng-deep .p-tag {
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 5px 8px;
+  }
+  
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 45px 15px;
+  
+    i {
+      color: #a7b5a8;
+      font-size: 27px;
+    }
+  
+    strong {
+      color: #526258;
+      font-size: 13px;
+    }
+  
+    span {
+      color: #a0aaa1;
+      font-size: 11px;
+    }
+  }
+  
+  :host ::ng-deep .therapist-dialog {
+    border-radius: 14px;
+    overflow: hidden;
+  
+    .p-dialog-header {
+      padding: 21px 24px;
+      background: #fff;
+      border-bottom: 1px solid #edf0eb;
+      color: #34483e;
+      font-size: 16px;
+      font-weight: 700;
+    }
+  
+    .p-dialog-content {
+      padding: 23px 24px 24px;
+      background: #fff;
+    }
+  }
+  
+  .dialog-form,
+  .assignment-content,
+  .treatment-content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  
+  .form-intro p {
+    color: #879389;
+    font-size: 12px;
+    margin: 0;
+  }
+  
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  
+    label {
+      color: #536458;
+      font-size: 12px;
+      font-weight: 650;
+  
+      span {
+        color: #c66d60;
+      }
+    }
+  
+    > input {
+      width: 100%;
+    }
+  }
+  
+  :host ::ng-deep .field {
+    .p-inputtext,
+    .p-inputnumber-input {
+      width: 100%;
+      border-color: #e2e9e1;
+      border-radius: 8px;
+      font-size: 12px;
+      padding: 11px 12px;
+  
+      &:enabled:focus {
+        border-color: #819a84;
+        box-shadow: 0 0 0 2px rgba(97, 125, 104, 0.1);
+      }
+    }
+  
+    .p-dropdown,
+    .p-multiselect {
+      width: 100%;
+      border-color: #e2e9e1;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+  
+    .p-dropdown-label,
+    .p-multiselect-label {
+      font-size: 12px;
+      padding: 11px 12px;
+    }
+  
+    .p-inputnumber {
+      width: 100%;
+    }
+  }
+  
+  .status-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 15px;
+    background: #f8faf7;
+    border: 1px solid #edf0eb;
+    border-radius: 9px;
+  
+    > div {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+  
+    strong {
+      color: #526258;
+      font-size: 12px;
+    }
+  
+    small {
+      color: #929d93;
+      font-size: 10px;
+    }
+  }
+  
+  :host ::ng-deep .p-inputswitch.p-inputswitch-checked .p-inputswitch-slider {
+    background: #617d68;
+  }
+  
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 9px;
+    padding-top: 7px;
+    margin-top: 3px;
+    border-top: 1px solid #edf0eb;
+  }
+  
+  :host ::ng-deep .cancel-button {
+    color: #78877b !important;
+    font-size: 12px !important;
+  }
+  
+  .selected-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #edf0eb;
+  
+    > div:last-child {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+  
+    strong {
+      color: #34483e;
+      font-size: 13px;
+    }
+  
+    small {
+      color: #929d93;
+      font-size: 11px;
+    }
+  }
+  
+  .assignment-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 125px auto;
+    align-items: end;
+    gap: 10px;
+  }
+  
+  .assign-button {
+    height: 39px;
+    white-space: nowrap;
+  }
+  
+  .section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 5px;
+  
+    h3 {
+      color: #526258;
+      font-size: 12px;
+      margin: 0;
+    }
+  
+    span {
+      color: #89958b;
+      font-size: 11px;
+    }
+  }
+  
+  .assignment-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #edf0eb;
+    border-radius: 9px;
+  }
+  
+  .branch-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  
+    > div:last-child {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+  
+    strong {
+      color: #526258;
+      font-size: 12px;
+    }
+  
+    small {
+      color: #929d93;
+      font-size: 10px;
+    }
+  }
+  
+  .branch-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf3ed;
+    color: #617d68;
+    border-radius: 8px;
+  }
+  
+  .assignment-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  
+  .empty-assignment {
+    padding: 20px;
+    border: 1px dashed #dfe7dd;
+    border-radius: 9px;
+    color: #929d93;
+    font-size: 11px;
+    text-align: center;
+  }
+  
+  .dialog-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 11px 12px;
+    background: #f5f8f3;
+    border-radius: 8px;
+    color: #718174;
+    font-size: 10px;
+    line-height: 1.6;
+  
+    i {
+      margin-top: 1px;
+      color: #829984;
+    }
+  }
+  
+  .treatment-multiselect {
+    width: 100%;
+  }
+  
+  @media (max-width: 900px) {
+    .therapists-page {
+      padding: 20px;
+    }
+  
+    .content-toolbar {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  
+    .filters {
+      width: 100%;
+    }
+  
+    .search-box {
+      flex: 1;
+  
+      input {
+        width: 100%;
+      }
+    }
+  }
+  
+  @media (max-width: 650px) {
+    .therapists-page {
+      padding: 14px;
+    }
+  
+    .page-header {
+      align-items: flex-start;
+      flex-direction: column;
+  
+      .primary-button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  
+    .summary-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+  
+    .content-toolbar {
+      padding: 17px;
+    }
+  
+    .filters {
+      align-items: stretch;
+      flex-direction: column;
+    }
+  
+    .status-filter {
+      width: 100%;
+    }
+  
+    .assignment-form {
+      grid-template-columns: 1fr;
+    }
+  
+    .assign-button {
+      width: 100%;
+      justify-content: center;
+    }
+  
+    :host ::ng-deep .therapist-dialog {
+      width: 95vw !important;
+  
+      .p-dialog-content {
+        padding: 18px;
+      }
+    }
+  }
+  
+  .working-hours-content {
+    padding: 4px 0;
+  }
+  
+  .schedule-branch-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 22px 0;
+  
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #46534b;
+    }
+  
+    p-dropdown {
+      width: 100%;
+    }
+  }
+  
+  .working-hours-list {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .working-hours-header,
+  .working-hours-row {
+    display: grid;
+    grid-template-columns: 100px 1fr 90px;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .working-hours-header {
+    padding: 12px 0;
+    border-bottom: 1px solid #e9eeeb;
+    color: #8a948e;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+  }
+  
+  .working-hours-row {
+    min-height: 62px;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf0ee;
+  
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+  
+  .schedule-day strong {
+    font-size: 13px;
+    color: #343d37;
+  }
+  
+  .schedule-time-fields {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  
+    > span:not(.unavailable-label) {
+      font-size: 12px;
+      color: #929a95;
+    }
+  }
+  
+  .schedule-time-input {
+    width: 110px;
+    min-width: 0;
+    padding: 9px 7px;
+    border: 1px solid #dfe5e1;
+    border-radius: 7px;
+    background: #fff;
+    color: #39423d;
+    font-size: 12px;
+  
+    &:focus {
+      outline: none;
+      border-color: #6b9e83;
+    }
+  
+    &:disabled {
+      background: #f5f6f5;
+    }
+  }
+  
+  .schedule-availability {
+    display: flex;
+    justify-content: center;
+  }
+  
+  .unavailable-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #c16c63;
+    font-size: 12px;
+  }
+  
+  .schedule-loading,
+  .schedule-empty {
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #7b8980;
+    font-size: 13px;
+    text-align: center;
+  }
+  
+  .schedule-empty {
+    i {
+      font-size: 26px;
+      color: #9aa79f;
+    }
+  
+    strong {
+      color: #46534b;
+    }
+  }
+  
+  @media (max-width: 520px) {
+    .working-hours-header,
+    .working-hours-row {
+      grid-template-columns: 75px 1fr 55px;
+      gap: 6px;
+    }
+  
+    .schedule-time-fields {
+      gap: 4px;
+    }
+  
+    .schedule-time-input {
+      width: 85px;
+    }
+  }

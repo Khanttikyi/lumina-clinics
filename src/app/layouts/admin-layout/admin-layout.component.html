@@ -1,0 +1,100 @@
+<div class="admin-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+  
+      <div class="brand">
+        <div class="brand-icon">L</div>
+  
+        <div>
+          <h2>Lumina</h2>
+          <span>CLINICS MANAGEMENT</span>
+        </div>
+      </div>
+  
+      <div class="menu-label">WORKSPACE</div>
+  
+      <nav class="navigation">
+        @for (item of menuItems; track item.route) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="nav-item">
+  
+            <i [class]="item.icon"></i>
+            <span>{{ item.label }}</span>
+  
+          </a>
+        }
+      </nav>
+  
+      <div class="sidebar-bottom">
+        <div class="support-icon">
+          <i class="pi pi-question-circle"></i>
+        </div>
+  
+        <div>
+          <strong>Need help?</strong>
+          <span>Contact support</span>
+        </div>
+      </div>
+  
+    </aside>
+  
+    <!-- Main Section -->
+    <section class="main-section">
+  
+      <header class="topbar">
+  
+        <div class="page-context">
+          <span>Management Portal</span>
+          <strong>Welcome to Lumina</strong>
+        </div>
+  
+        <div class="topbar-actions">
+  
+          <button class="icon-button" type="button" title="Notifications">
+            <i class="pi pi-bell"></i>
+          </button>
+  
+          <div class="profile">
+  
+            <div class="profile-avatar">
+              {{ adminInitial }}
+            </div>
+  
+            <div class="profile-info">
+              <strong>{{ adminName }}</strong>
+              <span>{{ adminRole }}</span>
+            </div>
+  
+            <button
+              class="icon-button logout-button"
+              type="button"
+              title="Sign out"
+              [disabled]="isSigningOut"
+              (click)="logout()">
+  
+              <i
+                class="pi"
+                [class.pi-sign-out]="!isSigningOut"
+                [class.pi-spin]="isSigningOut"
+                [class.pi-spinner]="isSigningOut">
+              </i>
+  
+            </button>
+  
+          </div>
+  
+        </div>
+  
+      </header>
+  
+      <main class="page-content">
+        <router-outlet />
+      </main>
+  
+    </section>
+  
+  </div>

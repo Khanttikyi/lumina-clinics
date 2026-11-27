@@ -1,0 +1,298 @@
+
+<div class="dashboard">
+
+    <!-- Page heading -->
+    <div class="dashboard-heading">
+      <div>
+        <span class="eyebrow">OVERVIEW</span>
+        <h1>Dashboard</h1>
+        <p>Here's what's happening across Lumina Clinics.</p>
+      </div>
+  
+      <div class="heading-actions">
+        <span class="current-date">
+          <i class="pi pi-calendar"></i>
+          {{ currentDate | date:'EEEE, dd MMMM yyyy' }}
+        </span>
+  
+        <button
+          pButton
+          type="button"
+          icon="pi pi-refresh"
+          label="Refresh"
+          class="refresh-button"
+          [loading]="loading"
+          (click)="loadDashboard()">
+        </button>
+      </div>
+    </div>
+  
+    <!-- Loading -->
+    @if (loading) {
+      <div class="loading-state">
+        <p-progressSpinner
+          strokeWidth="4"
+          animationDuration=".8s">
+        </p-progressSpinner>
+        <span>Loading dashboard data...</span>
+      </div>
+    }
+  
+    <!-- Error -->
+    @if (!loading && errorMessage) {
+      <div class="error-state">
+        <i class="pi pi-exclamation-circle"></i>
+        <div>
+          <strong>Unable to load dashboard</strong>
+          <p>{{ errorMessage }}</p>
+        </div>
+        <button
+          pButton
+          type="button"
+          label="Try again"
+          icon="pi pi-refresh"
+          class="p-button-outlined"
+          (click)="loadDashboard()">
+        </button>
+      </div>
+    }
+  
+    @if (!loading && !errorMessage) {
+  
+      <!-- Statistics -->
+      <section class="stats-grid">
+  
+        <article class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon bookings-icon">
+              <i class="pi pi-calendar"></i>
+            </div>
+            <span class="stat-label">ALL TIME</span>
+          </div>
+  
+          <div class="stat-value">
+            {{ stats.totalBookings | number }}
+          </div>
+  
+          <div class="stat-description">
+            Total Bookings
+          </div>
+  
+          <a routerLink="/bookings" class="stat-link">
+            View bookings <i class="pi pi-arrow-up-right"></i>
+          </a>
+        </article>
+  
+        <article class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon today-icon">
+              <i class="pi pi-clock"></i>
+            </div>
+            <span class="stat-label">TODAY</span>
+          </div>
+  
+          <div class="stat-value">
+            {{ stats.todayBookings | number }}
+          </div>
+  
+          <div class="stat-description">
+            Today's Bookings
+          </div>
+  
+          <a routerLink="/bookings" class="stat-link">
+            View schedule <i class="pi pi-arrow-up-right"></i>
+          </a>
+        </article>
+  
+        <article class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon clients-icon">
+              <i class="pi pi-users"></i>
+            </div>
+            <span class="stat-label">REGISTERED</span>
+          </div>
+  
+          <div class="stat-value">
+            {{ stats.totalClients | number }}
+          </div>
+  
+          <div class="stat-description">
+            Total Clients
+          </div>
+  
+          <a routerLink="/clients" class="stat-link">
+            View clients <i class="pi pi-arrow-up-right"></i>
+          </a>
+        </article>
+  
+        <article class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon branches-icon">
+              <i class="pi pi-building"></i>
+            </div>
+            <span class="stat-label">NETWORK</span>
+          </div>
+  
+          <div class="stat-value">
+            {{ stats.totalBranches | number }}
+          </div>
+  
+          <div class="stat-description">
+            Total Branches
+          </div>
+  
+          <a routerLink="/branches" class="stat-link">
+            View branches <i class="pi pi-arrow-up-right"></i>
+          </a>
+        </article>
+  
+      </section>
+  
+      <!-- Secondary statistics -->
+      <section class="secondary-summary">
+        <div class="summary-icon">
+          <i class="pi pi-user"></i>
+        </div>
+  
+        <div>
+          <span>Therapist Network</span>
+          <strong>{{ stats.totalTherapists | number }} Therapists</strong>
+        </div>
+  
+        <a routerLink="/therapists">
+          Manage therapists
+          <i class="pi pi-arrow-right"></i>
+        </a>
+      </section>
+  
+      <!-- Main content -->
+      <section class="dashboard-content">
+  
+        <!-- Recent bookings -->
+        <div class="content-panel bookings-panel">
+  
+          <div class="panel-header">
+            <div>
+              <h2>Recent Bookings</h2>
+              <p>Latest appointments across all branches</p>
+            </div>
+  
+            <a routerLink="/bookings" class="view-all">
+              View all <i class="pi pi-arrow-right"></i>
+            </a>
+          </div>
+  
+          @if (recentBookings.length > 0) {
+            <div class="table-wrapper">
+              <table class="booking-table">
+                <thead>
+                  <tr>
+                    <th>BOOKING ID</th>
+                    <th>DATE & TIME</th>
+                    <th>BRANCH</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+  
+                <tbody>
+                  @for (booking of recentBookings; track booking.id) {
+                    <tr>
+                      <td>
+                        <span class="booking-reference">
+                          #{{ getBookingReference(booking.id) }}
+                        </span>
+                      </td>
+  
+                      <td>
+                        <div class="booking-date">
+                          {{ booking.start_at | date:'dd MMM yyyy' }}
+                        </div>
+                        <span class="booking-time">
+                          {{ booking.start_at | date:'hh:mm a' }}
+                        </span>
+                      </td>
+  
+                      <td>
+                        <span class="branch-name">
+                          {{ booking.branch_name }}
+                        </span>
+                      </td>
+  
+                      <td>
+                        <p-tag
+                          [value]="booking.status"
+                          [severity]="getStatusSeverity(booking.status)">
+                        </p-tag>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="empty-state">
+              <i class="pi pi-calendar"></i>
+              <strong>No bookings yet</strong>
+              <span>New appointments will appear here.</span>
+            </div>
+          }
+  
+        </div>
+  
+        <!-- Branch performance -->
+        <div class="content-panel branch-panel">
+  
+          <div class="panel-header">
+            <div>
+              <h2>Branch Performance</h2>
+              <p>Bookings by branch</p>
+            </div>
+  
+            <i class="pi pi-chart-bar panel-heading-icon"></i>
+          </div>
+  
+          @if (branchPerformance.length > 0) {
+  
+            <div class="branch-list">
+  
+              @for (branch of branchPerformance; track branch.id) {
+                <div class="branch-performance-item">
+  
+                  <div class="branch-performance-heading">
+                    <span>{{ branch.name }}</span>
+                    <strong>{{ branch.bookingCount | number }}</strong>
+                  </div>
+  
+                  <div class="progress-track">
+                    <div
+                      class="progress-fill"
+                      [style.width.%]="getBranchBarWidth(branch.bookingCount)">
+                    </div>
+                  </div>
+  
+                </div>
+              }
+  
+            </div>
+  
+            <div class="branch-panel-footer">
+              <span>Total branches</span>
+              <strong>{{ branchPerformance.length }}</strong>
+            </div>
+  
+          } @else {
+            <div class="empty-state">
+              <i class="pi pi-building"></i>
+              <strong>No branches found</strong>
+              <span>Add branches to see performance.</span>
+            </div>
+          }
+  
+        </div>
+  
+      </section>
+  
+    }
+  
+  </div>
+  

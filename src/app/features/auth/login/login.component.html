@@ -1,0 +1,85 @@
+
+<div class="login-page">
+
+    <div class="login-brand">
+      <div class="brand-logo">L</div>
+      <div>
+        <h2>LUMINA</h2>
+        <span>CLINICS</span>
+      </div>
+    </div>
+  
+    <div class="login-container">
+  
+      <div class="login-heading">
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>Welcome back</h1>
+        <p>Sign in to manage your Lumina Clinics operations.</p>
+      </div>
+  
+      <form (ngSubmit)="login()" class="login-form">
+  
+        <div class="form-field">
+          <label for="email">Email address</label>
+  
+          <input
+            id="email"
+            type="email"
+            pInputText
+            [(ngModel)]="email"
+            name="email"
+            placeholder="admin@luminaclinics.com"
+            autocomplete="username"
+            required
+            [disabled]="loading"
+          />
+        </div>
+  
+        <div class="form-field">
+          <label for="password">Password</label>
+  
+          <p-password
+            inputId="password"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="Enter your password"
+            [feedback]="false"
+            [toggleMask]="true"
+           
+            autocomplete="current-password"
+            [disabled]="loading"
+          />
+        </div>
+  
+        @if (errorMessage) {
+          <div class="login-error">
+            <i class="pi pi-exclamation-circle"></i>
+            {{ errorMessage }}
+          </div>
+        }
+  
+        <p-button
+          type="submit"
+          label="Sign in"
+          icon="pi pi-arrow-right"
+          iconPos="right"
+          [loading]="loading"
+          [disabled]="loading"
+          styleClass="login-button"
+        />
+  
+      </form>
+  
+      <div class="login-footer">
+        <i class="pi pi-shield"></i>
+        Secure administrator access
+      </div>
+  
+    </div>
+  
+    <div class="login-bottom">
+      © {{ 2026 }} Lumina Clinics. All rights reserved.
+    </div>
+  
+  </div>
+  

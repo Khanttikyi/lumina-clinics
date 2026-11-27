@@ -1,0 +1,88 @@
+.connection-test {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f8f5;
+    padding: 24px;
+  }
+  
+  .connection-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    background: #fff;
+    border: 1px solid #e8e9e2;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+  
+    h1 {
+      margin: 16px 0 5px;
+      color: #252820;
+    }
+  
+    h2 {
+      font-size: 42px;
+      color: #426b55;
+      margin-bottom: 0;
+    }
+  
+    p {
+      color: #85897f;
+    }
+  
+    button {
+      margin-top: 24px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      background: #426b55;
+      color: white;
+      cursor: pointer;
+    }
+  }
+  
+  .logo {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    margin: auto;
+    background: #426b55;
+    color: white;
+    font-size: 28px;
+    border-radius: 12px;
+  }
+  
+  .status {
+    margin: 28px 0;
+    color: #426b55;
+  }
+  
+  .status-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #d9a441;
+  
+    &.success {
+      background: #2e9d62;
+    }
+  
+    &.failed {
+      background: #dc4545;
+    }
+  }
+  
+  .error {
+    padding: 12px;
+    background: #fff0f0;
+    color: #c03939;
+    border-radius: 8px;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }

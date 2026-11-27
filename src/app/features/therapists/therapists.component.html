@@ -1,0 +1,514 @@
+<p-toast></p-toast>
+
+<div class="therapists-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <div class="eyebrow">TEAM MANAGEMENT</div>
+            <h1>Therapists</h1>
+            <p>Manage therapist profiles, branch assignments and treatment qualifications.</p>
+        </div>
+
+        <button pButton type="button" label="Add Therapist" icon="pi pi-plus" class="primary-button"
+            (click)="openCreateDialog()">
+        </button>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-grid">
+        <div class="summary-card">
+            <div class="summary-icon total-icon">
+                <i class="pi pi-users"></i>
+            </div>
+            <div>
+                <span>Total Therapists</span>
+                <strong>{{ therapists.length }}</strong>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon active-icon">
+                <i class="pi pi-check-circle"></i>
+            </div>
+            <div>
+                <span>Active</span>
+                <strong>{{ activeTherapistCount }}</strong>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon inactive-icon">
+                <i class="pi pi-pause-circle"></i>
+            </div>
+            <div>
+                <span>Inactive</span>
+                <strong>{{ inactiveTherapistCount }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-card">
+
+        <div class="content-toolbar">
+            <div>
+                <h2>Therapist Directory</h2>
+                <p>View and manage your clinic team.</p>
+            </div>
+
+            <div class="filters">
+                <span class="search-box">
+                    <i class="pi pi-search"></i>
+                    <input pInputText type="text" placeholder="Search therapist..." [(ngModel)]="searchTerm">
+                </span>
+
+                <p-dropdown [options]="statusOptions" [(ngModel)]="statusFilter" optionLabel="label" optionValue="value"
+                    placeholder="All Status" styleClass="status-filter">
+                </p-dropdown>
+            </div>
+        </div>
+
+        <p-table [value]="filteredTherapists" [loading]="loading" [paginator]="true" [rows]="10"
+            [rowsPerPageOptions]="[10, 20, 50]" [showCurrentPageReport]="true"
+            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} therapists" responsiveLayout="scroll"
+            styleClass="therapist-table">
+
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>Therapist</th>
+                    <th>Contact</th>
+                    <th>Branches</th>
+                    <th>Treatments</th>
+                    <th>Status</th>
+                    <th class="actions-column">Actions</th>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-therapist>
+                <tr>
+                    <td>
+                        <div class="therapist-identity">
+                            <div class="avatar">
+                                {{ therapist.full_name.charAt(0).toUpperCase() }}
+                            </div>
+                            <div>
+                                <strong>{{ therapist.full_name }}</strong>
+                                <small>Therapist</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="contact-info">
+                            <span *ngIf="therapist.phone">
+                                <i class="pi pi-phone"></i>
+                                {{ therapist.phone }}
+                            </span>
+                            <span *ngIf="therapist.email">
+                                <i class="pi pi-envelope"></i>
+                                {{ therapist.email }}
+                            </span>
+                            <small *ngIf="!therapist.phone && !therapist.email">
+                                No contact information
+                            </small>
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="tag-list">
+                            <span class="soft-tag" *ngFor="let branch of getTherapistBranchNames(therapist.id)">
+                                {{ branch }}
+                            </span>
+
+                            <small *ngIf="getTherapistBranchNames(therapist.id).length === 0">
+                                Not assigned
+                            </small>
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="treatment-count">
+                            <span class="count-number">
+                                {{ getTherapistTreatmentNames(therapist.id).length }}
+                            </span>
+                            <span>qualified treatments</span>
+                        </div>
+                    </td>
+
+                    <td>
+                        <p-tag [value]="therapist.is_active ? 'Active' : 'Inactive'"
+                            [severity]="therapist.is_active ? 'success' : 'secondary'">
+                        </p-tag>
+                    </td>
+
+                    <td>
+                        <div class="action-buttons">
+                            <button pButton type="button" icon="pi pi-clock"
+                                class="p-button-text p-button-rounded action-button" pTooltip="Manage working hours"
+                                (click)="openWorkingHoursDialog(therapist)">
+                            </button>
+                            <button pButton type="button" icon="pi pi-pencil"
+                                class="p-button-text p-button-rounded action-button" pTooltip="Edit profile"
+                                (click)="openEditDialog(therapist)">
+                            </button>
+
+                            <button pButton type="button" icon="pi pi-building"
+                                class="p-button-text p-button-rounded action-button" pTooltip="Manage branches"
+                                (click)="openAssignmentDialog(therapist)">
+                            </button>
+
+                            <button pButton type="button" icon="pi pi-list"
+                                class="p-button-text p-button-rounded action-button" pTooltip="Manage treatments"
+                                (click)="openTreatmentDialog(therapist)">
+                            </button>
+
+                            <button pButton type="button" [icon]="therapist.is_active ? 'pi pi-ban' : 'pi pi-check'"
+                                class="p-button-text p-button-rounded action-button"
+                                [pTooltip]="therapist.is_active ? 'Deactivate' : 'Activate'"
+                                (click)="toggleTherapistStatus(therapist)">
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <i class="pi pi-users"></i>
+                            <strong>No therapists found</strong>
+                            <span>Try another search or add a new therapist.</span>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+
+        </p-table>
+    </div>
+</div>
+
+<!-- Add / Edit Therapist Dialog -->
+<p-dialog [(visible)]="therapistDialogVisible" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '520px', maxWidth: '95vw' }" [header]="isEditing ? 'Edit Therapist' : 'Add New Therapist'"
+    styleClass="therapist-dialog">
+
+    <form (ngSubmit)="saveTherapist()" class="dialog-form">
+
+        <div class="form-intro">
+            <p>
+                {{ isEditing
+                ? 'Update the therapist profile information.'
+                : 'Enter the details to create a new therapist profile.' }}
+            </p>
+        </div>
+
+        <div class="field">
+            <label for="full_name">Full Name <span>*</span></label>
+            <input id="full_name" pInputText type="text" [(ngModel)]="therapistForm.full_name" name="full_name"
+                placeholder="Enter full name" required>
+        </div>
+
+        <div class="field">
+            <label for="phone">Phone Number</label>
+            <input id="phone" pInputText type="text" [(ngModel)]="therapistForm.phone" name="phone"
+                placeholder="Enter phone number">
+        </div>
+
+        <div class="field">
+            <label for="email">Email Address</label>
+            <input id="email" pInputText type="email" [(ngModel)]="therapistForm.email" name="email"
+                placeholder="Enter email address">
+        </div>
+
+        <div class="status-field">
+            <div>
+                <strong>Therapist Status</strong>
+                <small>Inactive therapists cannot be selected for new bookings.</small>
+            </div>
+
+            <p-inputSwitch [(ngModel)]="therapistForm.is_active" name="is_active">
+            </p-inputSwitch>
+        </div>
+
+        <div class="dialog-footer">
+            <button pButton type="button" label="Cancel" class="p-button-text cancel-button"
+                (click)="therapistDialogVisible = false">
+            </button>
+
+            <button pButton type="submit" [label]="isEditing ? 'Save Changes' : 'Create Therapist'" icon="pi pi-check"
+                class="primary-button" [loading]="saving">
+            </button>
+        </div>
+
+    </form>
+</p-dialog>
+
+<!-- Branch Assignment Dialog -->
+<p-dialog [(visible)]="assignmentDialogVisible" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '650px', maxWidth: '95vw' }" header="Branch Assignments" styleClass="therapist-dialog">
+
+    <div class="assignment-content" *ngIf="selectedTherapist">
+
+        <div class="selected-person">
+            <div class="avatar">
+                {{ selectedTherapist.full_name.charAt(0).toUpperCase() }}
+            </div>
+            <div>
+                <strong>{{ selectedTherapist.full_name }}</strong>
+                <small>Manage assigned clinic branches</small>
+            </div>
+        </div>
+
+        <div class="assignment-form">
+            <div class="field">
+                <label>Branch</label>
+                <p-dropdown [options]="availableBranches" [(ngModel)]="selectedBranchId" optionLabel="name"
+                    optionValue="id" placeholder="Select a branch" [showClear]="true" [filter]="true" filterBy="name"
+                    appendTo="body">
+                </p-dropdown>
+            </div>
+
+            <div class="field buffer-field">
+                <label>Buffer Minutes</label>
+                <p-inputNumber [(ngModel)]="bufferMinutes" [min]="0" [max]="240" [step]="5" suffix=" min"
+                    [showButtons]="true">
+                </p-inputNumber>
+            </div>
+
+            <button pButton type="button" icon="pi pi-plus" label="Assign" class="primary-button assign-button"
+                [disabled]="!selectedBranchId" (click)="addBranchAssignment()">
+            </button>
+        </div>
+
+        <div class="section-heading">
+            <h3>Current Assignments</h3>
+            <span>{{ selectedTherapistAssignments.length }} branches</span>
+        </div>
+
+        <div class="assignment-row" *ngFor="let assignment of selectedTherapistAssignments">
+
+            <div class="branch-info">
+                <div class="branch-icon">
+                    <i class="pi pi-building"></i>
+                </div>
+                <div>
+                    <strong>{{ getBranchName(assignment.branch_id) }}</strong>
+                    <small>{{ assignment.buffer_minutes }} minutes buffer</small>
+                </div>
+            </div>
+
+            <div class="assignment-status">
+                <p-tag [value]="assignment.is_active ? 'Active' : 'Inactive'"
+                    [severity]="assignment.is_active ? 'success' : 'secondary'">
+                </p-tag>
+
+                <button pButton type="button" [icon]="assignment.is_active ? 'pi pi-pause' : 'pi pi-play'"
+                    class="p-button-text p-button-rounded action-button"
+                    [pTooltip]="assignment.is_active ? 'Deactivate assignment' : 'Activate assignment'"
+                    (click)="toggleBranchAssignment(assignment)">
+                </button>
+            </div>
+        </div>
+
+        <div class="empty-assignment" *ngIf="selectedTherapistAssignments.length === 0">
+            No branch assignments yet.
+        </div>
+
+        <div class="dialog-note">
+            <i class="pi pi-info-circle"></i>
+            Deactivating an assignment preserves its working-hour records. It does not delete them.
+        </div>
+
+    </div>
+</p-dialog>
+
+<!-- Treatment Qualifications Dialog -->
+<p-dialog [(visible)]="treatmentDialogVisible" [modal]="true" [draggable]="false" [resizable]="false"
+    [style]="{ width: '560px', maxWidth: '95vw' }" header="Treatment Qualifications" styleClass="therapist-dialog">
+
+    <div class="treatment-content" *ngIf="selectedTherapist">
+
+        <div class="selected-person">
+            <div class="avatar">
+                {{ selectedTherapist.full_name.charAt(0).toUpperCase() }}
+            </div>
+            <div>
+                <strong>{{ selectedTherapist.full_name }}</strong>
+                <small>Select the treatments this therapist can perform.</small>
+            </div>
+        </div>
+
+        <div class="field">
+            <label>Qualified Treatments</label>
+            <p-multiSelect [options]="treatmentOptions" [(ngModel)]="selectedTreatmentIds" optionLabel="label"
+                optionValue="value" placeholder="Select treatments" [filter]="true" [showClear]="true" display="chip"
+                appendTo="body" styleClass="treatment-multiselect">
+            </p-multiSelect>
+        </div>
+
+        <div class="dialog-note">
+            <i class="pi pi-info-circle"></i>
+            Only active treatments are available for new qualifications. Existing qualifications are preserved unless
+            you remove them.
+        </div>
+
+        <div class="dialog-footer">
+            <button pButton type="button" label="Cancel" class="p-button-text cancel-button"
+                (click)="treatmentDialogVisible = false">
+            </button>
+
+            <button pButton type="button" label="Save Qualifications" icon="pi pi-check" class="primary-button"
+                [loading]="saving" (click)="saveTreatments()">
+            </button>
+        </div>
+
+    </div>
+</p-dialog>
+
+<!-- Weekly Working Hours Dialog -->
+<p-dialog
+  [(visible)]="workingHoursDialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!workingHoursSaving"
+  [closeOnEscape]="!workingHoursSaving"
+  [style]="{ width: '680px', maxWidth: '95vw' }"
+  header="Weekly Working Hours"
+  styleClass="therapist-dialog">
+
+  <div class="working-hours-content" *ngIf="selectedTherapist">
+
+    <!-- Therapist Information -->
+    <div class="selected-person">
+      <div class="avatar">
+        {{ selectedTherapist.full_name.charAt(0).toUpperCase() }}
+      </div>
+      <div>
+        <strong>{{ selectedTherapist.full_name }}</strong>
+        <small>Configure weekly availability at each branch.</small>
+      </div>
+    </div>
+
+    <!-- Branch Selector -->
+    <div class="schedule-branch-field">
+      <label>Clinic Branch</label>
+
+      <p-dropdown
+        [options]="scheduleBranchOptions"
+        [(ngModel)]="selectedScheduleBranchId"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select a branch"
+        [disabled]="workingHoursLoading || workingHoursSaving"
+        appendTo="body"
+        styleClass="schedule-branch-dropdown"
+        (onChange)="onScheduleBranchChange()">
+      </p-dropdown>
+    </div>
+
+    <!-- Loading -->
+    <div class="schedule-loading" *ngIf="workingHoursLoading">
+      <i class="pi pi-spin pi-spinner"></i>
+      <span>Loading working hours...</span>
+    </div>
+
+    <!-- Weekly Schedule -->
+    <div
+      class="working-hours-list"
+      *ngIf="!workingHoursLoading && selectedScheduleBranchId">
+
+      <div class="working-hours-header">
+        <span>DAY</span>
+        <span>WORKING HOURS</span>
+        <span>AVAILABLE</span>
+      </div>
+
+      <div
+        class="working-hours-row"
+        *ngFor="let day of workingHours">
+
+        <div class="schedule-day">
+          <strong>{{ day.dayName }}</strong>
+        </div>
+
+        <div class="schedule-time-fields">
+          <ng-container *ngIf="day.is_active; else unavailableLabel">
+
+            <input
+              type="time"
+              [(ngModel)]="day.starts_at"
+              [disabled]="workingHoursSaving"
+              class="schedule-time-input">
+
+            <span>to</span>
+
+            <input
+              type="time"
+              [(ngModel)]="day.ends_at"
+              [disabled]="workingHoursSaving"
+              class="schedule-time-input">
+
+          </ng-container>
+
+          <ng-template #unavailableLabel>
+            <span class="unavailable-label">
+              <i class="pi pi-moon"></i>
+              Not working
+            </span>
+          </ng-template>
+        </div>
+
+        <div class="schedule-availability">
+          <p-inputSwitch
+            [(ngModel)]="day.is_active"
+            [disabled]="workingHoursSaving">
+          </p-inputSwitch>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- No Branch -->
+    <div
+      class="schedule-empty"
+      *ngIf="!workingHoursLoading && !selectedScheduleBranchId">
+
+      <i class="pi pi-building"></i>
+      <strong>No active branch assigned</strong>
+      <span>Assign this therapist to a branch before setting working hours.</span>
+    </div>
+
+    <!-- Note -->
+    <div class="dialog-note" *ngIf="!workingHoursLoading && selectedScheduleBranchId">
+      <i class="pi pi-info-circle"></i>
+      These hours repeat every week. Actual appointment availability also depends on clinic opening hours, treatment qualifications, room availability and time off.
+    </div>
+
+    <!-- Footer -->
+    <div class="dialog-footer">
+      <button
+        pButton
+        type="button"
+        label="Close"
+        class="p-button-text cancel-button"
+        [disabled]="workingHoursSaving"
+        (click)="workingHoursDialogVisible = false">
+      </button>
+
+      <button
+        pButton
+        type="button"
+        label="Save Schedule"
+        icon="pi pi-check"
+        class="primary-button"
+        [disabled]="workingHoursLoading || !selectedScheduleBranchId"
+        [loading]="workingHoursSaving"
+        (click)="saveWorkingHours()">
+      </button>
+    </div>
+
+  </div>
+</p-dialog>

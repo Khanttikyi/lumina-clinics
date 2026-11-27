@@ -1,0 +1,296 @@
+
+<p-toast></p-toast>
+
+<div class="memberships-page">
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">CUSTOMER MANAGEMENT</span>
+      <h1>Memberships</h1>
+      <p>Manage client memberships, validity and status.</p>
+    </div>
+
+    <button
+      pButton
+      type="button"
+      label="Add Membership"
+      icon="pi pi-plus"
+      class="add-button"
+      (click)="openCreate()">
+    </button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon total"><i class="pi pi-id-card"></i></div>
+      <div>
+        <span>Total Memberships</span>
+        <strong>{{ memberships.length }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon active"><i class="pi pi-check-circle"></i></div>
+      <div>
+        <span>Active</span>
+        <strong>{{ activeCount }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon expired"><i class="pi pi-clock"></i></div>
+      <div>
+        <span>Expired</span>
+        <strong>{{ expiredCount }}</strong>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon cancelled"><i class="pi pi-times-circle"></i></div>
+      <div>
+        <span>Cancelled</span>
+        <strong>{{ cancelledCount }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+
+    <div class="toolbar">
+      <span class="p-input-icon-left search-box">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="text"
+          placeholder="Search client or membership..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilters()">
+      </span>
+
+      <p-dropdown
+        [options]="statusOptions"
+        [(ngModel)]="statusFilter"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="All Status"
+        (onChange)="applyFilters()">
+      </p-dropdown>
+    </div>
+
+    <p-table
+      [value]="filteredMemberships"
+      [loading]="loading"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      responsiveLayout="scroll"
+      styleClass="memberships-table">
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Client</th>
+          <th>Membership</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Status</th>
+          <th class="action-column">Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-membership>
+        <tr>
+          <td>
+            <div class="client-cell">
+              <div class="avatar">
+                {{ membership.client?.full_name?.charAt(0)?.toUpperCase() || '?' }}
+              </div>
+
+              <div>
+                <strong>
+                  {{ membership.client?.full_name || 'Unknown Client' }}
+                </strong>
+                <small>
+                  {{ membership.client?.phone || '—' }}
+                </small>
+              </div>
+            </div>
+          </td>
+
+          <td>
+            <strong class="membership-name">
+              {{ membership.membership_name }}
+            </strong>
+          </td>
+
+          <td>{{ formatDate(membership.starts_at) }}</td>
+          <td>{{ formatDate(membership.ends_at) }}</td>
+
+          <td>
+            <p-tag
+              [value]="membership.status | titlecase"
+              [severity]="getStatusSeverity(membership.status)">
+            </p-tag>
+          </td>
+
+          <td>
+            <div class="action-buttons">
+              <button
+                pButton
+                type="button"
+                icon="pi pi-pencil"
+                class="p-button-text p-button-rounded p-button-secondary"
+                pTooltip="Edit membership"
+                (click)="openEdit(membership)">
+              </button>
+
+              <button
+                *ngIf="membership.status !== 'active'"
+                pButton
+                type="button"
+                icon="pi pi-check-circle"
+                class="p-button-text p-button-rounded p-button-success"
+                pTooltip="Activate membership"
+                (click)="updateStatus(membership, 'active')">
+              </button>
+
+              <button
+                *ngIf="membership.status === 'active'"
+                pButton
+                type="button"
+                icon="pi pi-clock"
+                class="p-button-text p-button-rounded p-button-warning"
+                pTooltip="Mark expired"
+                (click)="updateStatus(membership, 'expired')">
+              </button>
+
+              <button
+                *ngIf="membership.status !== 'cancelled'"
+                pButton
+                type="button"
+                icon="pi pi-times-circle"
+                class="p-button-text p-button-rounded p-button-danger"
+                pTooltip="Cancel membership"
+                (click)="updateStatus(membership, 'cancelled')">
+              </button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="empty-state">
+            <i class="pi pi-id-card"></i>
+            <strong>No memberships found</strong>
+            <span>Try changing your search or filters.</span>
+          </td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '560px', maxWidth: '95vw' }"
+  [header]="editing ? 'Edit Membership' : 'Create Membership'"
+  styleClass="membership-dialog">
+
+  <form
+    [formGroup]="membershipForm"
+    (ngSubmit)="saveMembership()">
+
+    <div class="form-grid">
+
+      <div class="form-field full">
+        <label>Client <span>*</span></label>
+
+        <p-dropdown
+          formControlName="client_id"
+          [options]="clientOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select a client"
+          [filter]="true"
+          filterPlaceholder="Search client..."
+          appendTo="body">
+        </p-dropdown>
+
+        <small
+          class="field-error"
+          *ngIf="membershipForm.get('client_id')?.touched &&
+                 membershipForm.get('client_id')?.invalid">
+          Please select a client.
+        </small>
+      </div>
+
+      <div class="form-field full">
+        <label>Membership Name <span>*</span></label>
+        <input
+          pInputText
+          formControlName="membership_name"
+          placeholder="e.g. Premium Membership">
+      </div>
+
+      <div class="form-field">
+        <label>Start Date <span>*</span></label>
+        <p-calendar
+          formControlName="starts_at"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          appendTo="body"
+          placeholder="Select start date">
+        </p-calendar>
+      </div>
+
+      <div class="form-field">
+        <label>End Date</label>
+        <p-calendar
+          formControlName="ends_at"
+          dateFormat="dd/mm/yy"
+          [showIcon]="true"
+          [showClear]="true"
+          appendTo="body"
+          placeholder="No expiry">
+        </p-calendar>
+      </div>
+
+      <div class="form-field full">
+        <label>Status <span>*</span></label>
+        <p-dropdown
+          formControlName="status"
+          [options]="formStatusOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select status"
+          appendTo="body">
+        </p-dropdown>
+      </div>
+
+    </div>
+
+    <div class="dialog-footer">
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="p-button-text cancel-button"
+        (click)="dialogVisible = false">
+      </button>
+
+      <button
+        pButton
+        type="submit"
+        [label]="editing ? 'Save Changes' : 'Create Membership'"
+        icon="pi pi-check"
+        [loading]="saving"
+        class="add-button">
+      </button>
+    </div>
+
+  </form>
+</p-dialog>
